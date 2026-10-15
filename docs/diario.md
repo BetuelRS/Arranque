@@ -31,3 +31,13 @@ como foram resolvidas, as decisões e o próximo passo. Serve de base ao relató
   social só como extra.
 - **Próximo passo:** entregar o plano ao orientador; instalar o Android Studio e
   criar o projeto base.
+- **Organização do projeto:** criei a pasta `Arranque` com repositório Git
+  local, o `CLAUDE.md` (contexto do projeto para o Claude Code), este diário e o
+  `.gitignore`. Copiei para `docs/pap/` o guião da PAP, o plano de trabalho (V1)
+  e o cronograma. Vou trabalhar em dois PCs (notebook e desktop), por isso o
+  Git e o GitHub são a forma de manter tudo sincronizado.
+- **Decisão sobre o plano:** depois de receber sugestões de outros dois
+  professores, decidi manter a V1 do plano e discutir o que mudar com o
+  orientador, em vez de reescrever o plano antes de ele o ver.
+- **A seguir:** criar o repositório privado `arranque` no GitHub e ligá-lo ao
+  repositório local; instalar o Android Studio.

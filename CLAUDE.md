@@ -48,8 +48,11 @@ Orientador: Thiago Gonçalvez.
 - Há dois PCs (notebook e desktop). Fazer `git pull` ao começar e
   `git commit` + `git push` ao acabar.
 - Nunca fazer `git push` sem o Betuel pedir.
+- Registar no diário tudo o que o Betuel fizer ou decidir (criar o repositório
+  no GitHub, instalar ferramentas, etc.), e não só o que se faz com o Claude.
 - No fim de cada sessão, acrescentar uma entrada a `docs/diario.md` e
   atualizar "Estado atual" neste ficheiro.
+- Documentos da PAP (guião, plano, cronograma) estão em `docs/pap/`.
 - O Betuel está a aprender Kotlin e Android enquanto faz o projeto: explicar o
   que se faz e porquê, e rever o código com ele em vez de entregar código por entender.
 - A PAP avalia o trabalho do aluno. Não escrever o relatório por ele.
@@ -58,6 +61,6 @@ Orientador: Thiago Gonçalvez.
 ## Estado atual
 
 - Plano de trabalho V1 escrito e pronto a entregar.
-- Repositório criado; ainda não há projeto Android.
+- Repositório Git local criado; repositório no GitHub por criar e ligar. Ainda não há projeto Android.
 - Próximo passo: instalar o Android Studio, criar o projeto base com Compose e
   fazer a primeira app de teste.
