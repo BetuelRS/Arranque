@@ -61,6 +61,6 @@ Orientador: Thiago Gonçalvez.
 ## Estado atual
 
 - Plano de trabalho V1 escrito e pronto a entregar.
-- Repositório Git local criado; repositório no GitHub criado (github.com/BetuelRS/Arranque) e ligado como `origin`, falta o primeiro `push`. Ainda não há projeto Android.
+- Repositório Git local criado; repositório no GitHub criado (github.com/BetuelRS/Arranque) e ligado como `origin`, primeiro `push` feito. Ainda não há projeto Android.
 - Próximo passo: instalar o Android Studio, criar o projeto base com Compose e
   fazer a primeira app de teste.

@@ -59,4 +59,12 @@ como foram resolvidas, as decisões e o próximo passo. Serve de base ao relató
   mínimo para o Android Studio. Os testes de GPS serão feitos num telemóvel real.
 - **Próximo passo:** instalar o Android Studio (a registar aqui quando estiver feito) e
   criar os dois repositórios no GitHub.
+- **Android Studio:** instalei o Android Studio no notebook. Parei no ecrã de
+  boas-vindas, sem criar ainda nenhum projeto. O projeto base será criado com
+  explicação de cada passo, numa sessão seguinte.
+- **GitHub:** criei os repositórios `arranque-teste-googlemaps` e
+  `arranque-teste-maplibre` (github.com/BetuelRS) e liguei cada pasta local ao seu
+  como `origin`. Falta o primeiro `push` de cada um.
+- **Próximo passo:** criar o projeto base do `arranque-teste-googlemaps` e do
+  `arranque-teste-maplibre` com Jetpack Compose, ir escrevendo o relatório de cada um.
 
