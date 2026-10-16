@@ -42,3 +42,21 @@ como foram resolvidas, as decisões e o próximo passo. Serve de base ao relató
 - **GitHub:** criei o repositório `Arranque` (github.com/BetuelRS/Arranque) e
   liguei-o ao repositório local como `origin`.
 - **A seguir:** enviar o primeiro commit para o GitHub; instalar o Android Studio.
+
+---
+
+### 2026-10-16 (notebook)
+
+- **O que fiz:** corrigi o plano de trabalho (ano letivo no cabeçalho e secção de
+  recursos humanos) e confirmei que o `push` do repositório `Arranque` para o GitHub
+  correu bem. Decidi não escolher já a biblioteca de mapas e testá-la na prática.
+- **Decisões:** vou fazer duas apps pequenas só para mostrar a localização num mapa,
+  uma com Google Maps e outra com MapLibre/OpenFreeMap, e comparar. Servem também de
+  primeiro contacto com Kotlin e de relatório de aprendizagem (como funciona a chamada
+  do mapa, o GPS, as permissões). Cada uma terá o seu repositório:
+  `arranque-teste-googlemaps` e `arranque-teste-maplibre`.
+- **Observação:** o notebook tem cerca de 8 GB de RAM e um processador i3, o que é o
+  mínimo para o Android Studio. Os testes de GPS serão feitos num telemóvel real.
+- **Próximo passo:** instalar o Android Studio (a registar aqui quando estiver feito) e
+  criar os dois repositórios no GitHub.
+
