@@ -67,4 +67,8 @@ como foram resolvidas, as decisões e o próximo passo. Serve de base ao relató
   como `origin`. Falta o primeiro `push` de cada um.
 - **Próximo passo:** criar o projeto base do `arranque-teste-googlemaps` e do
   `arranque-teste-maplibre` com Jetpack Compose, ir escrevendo o relatório de cada um.
+- **Push dos três repositórios:** enviei `Arranque`, `arranque-teste-googlemaps` e
+  `arranque-teste-maplibre` para o GitHub. Aprendi o ciclo `git add`, `git commit`,
+  `git push` e como verificar com `git status`. O primeiro envio de cada repositório
+  usa `git push -u origin main`.
 
