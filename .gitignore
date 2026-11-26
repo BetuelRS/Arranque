@@ -16,3 +16,6 @@
 # Segredos
 secrets.properties
 *.env
+
+# Firebase
+google-services.json

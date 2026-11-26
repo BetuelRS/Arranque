@@ -72,3 +72,26 @@ como foram resolvidas, as decisões e o próximo passo. Serve de base ao relató
   `git push` e como verificar com `git status`. O primeiro envio de cada repositório
   usa `git push -u origin main`.
 
+
+### 2026-11-26 (notebook)
+
+- **O que fiz:** retomei o projeto e revi o estado das duas apps de teste. Entre 20/10 e
+  4/11 fiz o teste com MapLibre/OpenFreeMap: mapa com o estilo Liberty, pedido de
+  permissão em tempo de execução, localização com o Fused Location Provider (e uma
+  comparação com o `LocationManager` do Android), marcador e ciclo de vida do `MapView`.
+  Testei no emulador e no telemóvel (Redmi Note 13 Pro). O teste com Google Maps não
+  chegou ao mapa: ficou no pedido de permissão, ainda por testar (21/11).
+- **Decisões:**
+  - Mapas: Google Maps (Maps Compose), pela integração com o ecossistema Android e
+    Google, apesar de não ter acabado o teste com Google Maps.
+  - Depois de falar com o orientador: a app tem de ter dados online, como o Strava.
+    Fica Room no telemóvel e Firebase (Authentication e Firestore) na nuvem, com
+    sincronização quando houver rede.
+  - A funcionalidade social (amigos e desafios) passa de opcional a obrigatória.
+  - Não vou refazer o cronograma.
+- **Também decidido:** gráficos com a Vico; pacote `pt.betuel.arranque`; WorkManager,
+  KSP, ViewModel e Navigation Compose, sem Hilt; minSdk 26; versões do modelo do Android
+  Studio, congeladas depois; chaves (Maps e Firebase) fora do Git.
+- **Próximo passo:** criar o projeto Android da Arranque.
+
+---

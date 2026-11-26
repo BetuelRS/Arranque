@@ -13,22 +13,35 @@ Orientador: Thiago Gonçalvez.
 - Treino adaptativo: planos por objetivo (começar a correr, perder peso,
   melhorar o ritmo, maratona) que aumentam, mantêm ou reduzem a carga
   consoante os treinos cumpridos e o ritmo alcançado.
-- Extra opcional, só se houver tempo: funcionalidade social (amigos e desafios).
+- Contas e dados online (como o Strava): as corridas ficam no telemóvel e são
+  sincronizadas com a nuvem.
+- Funcionalidade social (amigos e desafios): obrigatória desde 26/11/2026.
 
 ## Decisões tomadas
 
 - Linguagem: Kotlin, Android nativo.
 - Interface: Jetpack Compose.
-- Base de dados: Room (SQLite), dados guardados só no telemóvel.
+- Base de dados local: Room (SQLite). A corrida é guardada sempre primeiro no telemóvel
+  e funciona sem rede.
+- Base de dados online (26/11, pedido do orientador): Firebase, com Authentication
+  (contas) e Firestore (cópia das corridas, perfis, amigos, desafios). Sincronização
+  quando houver rede. Guardar o percurso num só documento por corrida (polyline
+  codificada), não um documento por ponto. Regras de segurança do Firestore desde o início.
+- Mapas (26/11): Google Maps com Maps Compose, pela integração com o ecossistema
+  Android/Google. O teste com MapLibre foi feito; o teste com Google Maps ficou por fazer.
 - Localização: Fused Location Provider, com serviço em primeiro plano.
 - Controlo de versões: Git e GitHub.
+- O cronograma do plano não vai ser refeito.
+- Gráficos (26/11): Vico.
+- Nome do pacote (26/11): `pt.betuel.arranque`.
+- Outras bibliotecas: WorkManager (sincronização), KSP (para a Room), ViewModel e
+  Navigation Compose. Sem Hilt: as dependências ligam-se à mão, para se perceber o código.
+- minSdk 26 (Android 8), para servir telemóveis mais antigos dos utilizadores de teste.
+- Versões: criar o projeto com o Android Studio atualizado e aceitar as do modelo; usar as
+  BoM da Firebase e do Compose; depois congelar e só atualizar se uma biblioteca o exigir.
+- Chaves fora do Git: a do Maps em `local.properties`; `google-services.json` no `.gitignore`.
 
 ## Decisões em aberto
-
-- Biblioteca de mapas: Google Maps (Maps Compose) ou MapLibre com OpenFreeMap.
-  Decidir antes de começar o registo por GPS (novembro).
-- Biblioteca de gráficos.
-- Nome do pacote Android (ex.: pt.<algo>.arranque).
 - Que sugestões dos professores entram (aquecimento e alongamentos, partilha de
   resumo da corrida, relatórios e notificações, calorias, dashboard modular).
   Aguardar a opinião do orientador.
@@ -60,7 +73,12 @@ Orientador: Thiago Gonçalvez.
 
 ## Estado atual
 
-- Plano de trabalho V1 escrito e pronto a entregar.
-- Repositório Git local criado; repositório no GitHub criado (github.com/BetuelRS/Arranque) e ligado como `origin`, primeiro `push` feito. Ainda não há projeto Android.
-- Próximo passo: instalar o Android Studio, criar o projeto base com Compose e
-  fazer a primeira app de teste.
+- Plano de trabalho V1 entregue. Repositório no GitHub (github.com/BetuelRS/Arranque)
+  ligado como `origin`. Android Studio instalado nos dois PCs.
+- Apps de teste: `arranque-teste-maplibre` funciona (mapa, permissão, localização,
+  marcador; testada no Redmi), mas a cópia do notebook está 2 commits atrás do GitHub e o
+  diário/relatório no GitHub têm marcadores de conflito por resolver.
+  `arranque-teste-googlemaps` ficou no pedido de permissão, por testar.
+- 26/11: decididos Google Maps, Firebase (online) e funcionalidade social obrigatória.
+- Ainda não há projeto Android da Arranque.
+- Próximo passo: criar o projeto Android da Arranque.
