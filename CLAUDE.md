@@ -71,6 +71,11 @@ Orientador: Thiago Gonçalvez.
 - Documentos da PAP (guião, plano, cronograma) estão em `docs/pap/`.
 - O Betuel está a aprender Kotlin e Android enquanto faz o projeto: explicar o
   que se faz e porquê, e rever o código com ele em vez de entregar código por entender.
+- Metodologia (01/12): o Claude diz o que fazer passo a passo e explica em detalhe
+  (Android Studio, consolas da Firebase e da Google Cloud, Gradle). Para código:
+  1) dizer o que é preciso e mandar o Betuel pesquisar; 2) se ele não souber, explicar
+  mais e mostrar o código; 3) se ainda não souber, escrever o código com comentários e
+  fazer perguntas para confirmar que percebeu.
 - A PAP avalia o trabalho do aluno. Não escrever o relatório por ele.
 - Texto para o projeto em português de Portugal.
 
@@ -78,13 +83,10 @@ Orientador: Thiago Gonçalvez.
 
 - Plano de trabalho V1 entregue. Repositório no GitHub (github.com/BetuelRS/Arranque)
   ligado como `origin`. Android Studio instalado nos dois PCs.
-- Apps de teste: `arranque-teste-maplibre` funciona (mapa, permissão, localização,
-  marcador; testada no Redmi), mas a cópia do notebook está 2 commits atrás do GitHub e o
-  diário/relatório no GitHub têm marcadores de conflito por resolver.
-  `arranque-teste-googlemaps` ficou no pedido de permissão, por testar.
+- Apps de teste (`arranque-teste-maplibre` e `arranque-teste-googlemaps`): dadas como
+  concluídas a 01/12. Não voltar a elas.
 - 26/11: decididos Google Maps, Firebase (online) e funcionalidade social obrigatória.
 - 27/11: diagrama da base de dados feito para mostrar ao orientador
   (`docs/base-de-dados/`). É só um exemplo: não é regra nem base para a app.
-- Ainda não há projeto Android da Arranque.
-- Próximo passo (no desktop): criar o projeto Android da Arranque e começar pelo
-  Google Maps e pela Firebase.
+- 01/12 (desktop): a começar o projeto Android da Arranque na raiz do repositório.
+  Ordem: 1) criar o projeto; 2) ligar a Firebase; 3) Google Maps.
