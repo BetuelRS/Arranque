@@ -1,0 +1,277 @@
+// Arranque: modelo de dados de referência (26/11/2026)
+// Cores: azul = só no telemóvel (Room) | verde = telemóvel e online (Room + Firestore)
+//        laranja = só online (Firestore) | cinzento = catálogo fixo, vem dentro da app
+// Unidades: distâncias em metros, tempos em segundos, datas em milissegundos (bigint).
+// Tabelas verdes: id em texto (UUID criado no telemóvel), atualizado_em e apagado para a sincronização.
+
+Project Arranque {
+  database_type: 'SQLite (Room) + Firestore'
+  Note: 'Referência para construir a app, não é o modelo final.'
+}
+
+// ---------- Utilizador e corridas ----------
+
+Table Utilizador [headercolor: #27AE60] {
+  id text [pk, note: 'Identificador da conta Firebase']
+  nome text
+  nome_publico text [unique, note: 'Para os amigos encontrarem']
+  email text
+  data_nascimento date [not null, note: 'Dá a idade']
+  sexo text [not null, note: 'Usado nas fórmulas de calorias e metabolismo']
+  altura_cm integer [not null]
+  data_criacao bigint
+  atualizado_em bigint
+  apagado boolean
+  Note: 'Perfil do utilizador: só dados que quase não mudam. O peso está em RegistoPeso.'
+}
+
+Table RegistoPeso [headercolor: #27AE60] {
+  id text [pk]
+  utilizador_id text [ref: > Utilizador.id]
+  data bigint
+  peso_kg real [not null]
+  atualizado_em bigint
+  apagado boolean
+  Note: 'Histórico do peso. O peso atual é o registo mais recente.'
+}
+
+Table AvaliacaoFisica [headercolor: #27AE60] {
+  id text [pk]
+  utilizador_id text [ref: > Utilizador.id]
+  data bigint
+  nivel_atividade text [note: 'sedentario | leve | moderado | ativo (rotina do dia a dia)']
+  dias_por_semana integer [note: 'Dias disponíveis para treinar']
+  km_semana_atual real [note: 'Quanto corre hoje por semana']
+  maior_distancia_recente_m real
+  minutos_seguidos integer [note: 'Quanto tempo consegue correr sem parar']
+  tempo_5km_s integer [null]
+  restricoes_saude boolean [note: 'Respondeu sim a alguma pergunta de saúde']
+  atualizado_em bigint
+  apagado boolean
+  Note: 'Respostas do questionário. Ponto de partida para calcular o plano e as datas.'
+}
+
+Table Corrida [headercolor: #27AE60] {
+  id text [pk]
+  utilizador_id text [ref: > Utilizador.id]
+  treino_id text [null, ref: > TreinoPlaneado.id, note: 'Vazio se for corrida livre']
+  inicio bigint
+  fim bigint
+  duracao_s integer [note: 'Tempo em movimento, sem pausas']
+  tempo_total_s integer [note: 'Do início ao fim, com pausas']
+  distancia_m real
+  ritmo_medio_s_km integer
+  ganho_elevacao_m real
+  esforco integer [null, note: '1 a 10, dito pelo utilizador']
+  visibilidade text [note: 'privada | amigos']
+  percurso text [note: 'Polyline codificada (é o que vai para a nuvem)']
+  sincronizada boolean [note: 'Só no telemóvel']
+  atualizado_em bigint
+  apagado boolean
+  Note: 'Uma corrida registada. Recordes e estatísticas calculam-se a partir daqui.'
+}
+
+Table PontoGPS [headercolor: #2980B9] {
+  id integer [pk, increment]
+  corrida_id text [ref: > Corrida.id]
+  segmento integer [note: 'Muda depois de cada pausa']
+  ordem integer
+  latitude double
+  longitude double
+  altitude double [null]
+  precisao_m real
+  instante bigint
+  Note: 'Pontos gravados durante a corrida. Não vai para a nuvem.'
+}
+
+// ---------- Metas e conquistas ----------
+
+Table Meta [headercolor: #27AE60] {
+  id text [pk]
+  utilizador_id text [ref: > Utilizador.id]
+  tipo text [note: 'km_semana | corridas_semana | ...']
+  valor_alvo real
+  data_inicio bigint
+  data_fim bigint
+  cumprida boolean
+  atualizado_em bigint
+  apagado boolean
+  Note: 'Objetivo definido pelo utilizador.'
+}
+
+Table Conquista [headercolor: #95A5A6] {
+  id text [pk, note: 'Código, ex.: primeiros_5km']
+  nome text
+  descricao text
+  tipo_condicao text
+  valor_condicao real
+  Note: 'Medalhas que existem na app.'
+}
+
+Table ConquistaObtida [headercolor: #27AE60] {
+  utilizador_id text [ref: > Utilizador.id]
+  conquista_id text [ref: > Conquista.id]
+  data bigint
+  atualizado_em bigint
+  apagado boolean
+  indexes {
+    (utilizador_id, conquista_id) [pk]
+  }
+  Note: 'Medalhas ganhas por cada utilizador.'
+}
+
+// ---------- Treino adaptativo ----------
+
+Table PlanoTreino [headercolor: #95A5A6] {
+  id text [pk]
+  objetivo text [note: 'comecar | perder_peso | ritmo | maratona']
+  nome text
+  volume_pico_semana real [note: 'Volume semanal a atingir (m ou min)']
+  longa_alvo real [note: 'Sessão longa a atingir, ex.: 32 km na maratona']
+  semanas_reducao integer [note: 'Semanas mais leves antes da prova']
+  Note: 'Planos base. A duração não é fixa: é calculada para cada utilizador.'
+}
+
+Table TreinoBase [headercolor: #95A5A6] {
+  id text [pk]
+  plano_id text [ref: > PlanoTreino.id]
+  fase text [note: 'base | construcao | pico | reducao']
+  ordem integer [note: 'Ordem da sessão na semana']
+  tipo text [note: 'leve | intervalos | longa']
+  percentagem_volume real [note: 'Parte do volume da semana, ex.: 0.3']
+  estrutura text [null, note: 'Ex.: 8x (60 s correr + 120 s andar)']
+  Note: 'Modelos de sessão por fase. O gerador estica ou encolhe as fases conforme a duração.'
+}
+
+Table PlanoAtivo [headercolor: #27AE60] {
+  id text [pk]
+  utilizador_id text [ref: > Utilizador.id]
+  plano_id text [ref: > PlanoTreino.id]
+  avaliacao_id text [ref: > AvaliacaoFisica.id, note: 'Respostas que geraram o plano']
+  valor_alvo real [null, note: 'Ex.: kg a perder, ritmo alvo em s/km']
+  data_inicio bigint
+  data_pedida bigint [null, note: 'Escolhida pelo utilizador']
+  data_estimada bigint [note: 'Calculada a ritmo normal']
+  data_minima bigint [note: 'Calculada no limite seguro (agressivo)']
+  data_alvo bigint [note: 'A mais tarde entre data_pedida e data_minima']
+  semana_atual integer
+  fator_carga real [note: '1.0 = plano base; sobe, mantém ou desce']
+  estado text [note: 'ativo | concluido | abandonado']
+  atualizado_em bigint
+  apagado boolean
+  Note: 'Plano que o utilizador está a seguir.'
+}
+
+Table TreinoPlaneado [headercolor: #27AE60] {
+  id text [pk]
+  plano_ativo_id text [ref: > PlanoAtivo.id]
+  treino_base_id text [ref: > TreinoBase.id]
+  data_prevista bigint
+  tipo text
+  distancia_alvo_m real [null]
+  duracao_alvo_s integer [null]
+  ritmo_alvo_s_km integer [null]
+  estrutura text [null]
+  estado text [note: 'por_fazer | cumprido | falhado']
+  atualizado_em bigint
+  apagado boolean
+  Note: 'Sessão do plano, já ajustada ao fator de carga.'
+}
+
+Table AjusteCarga [headercolor: #27AE60] {
+  id text [pk]
+  plano_ativo_id text [ref: > PlanoAtivo.id]
+  data bigint
+  fator_antes real
+  fator_depois real
+  motivo text
+  atualizado_em bigint
+  apagado boolean
+  Note: 'Histórico das decisões do algoritmo adaptativo.'
+}
+
+// ---------- Social ----------
+
+Table Amizade [headercolor: #E67E22] {
+  utilizador_id text [ref: > Utilizador.id]
+  amigo_id text [ref: > Utilizador.id]
+  estado text [note: 'pendente | aceite']
+  data bigint
+  indexes {
+    (utilizador_id, amigo_id) [pk]
+  }
+}
+
+Table Desafio [headercolor: #E67E22] {
+  id text [pk]
+  criador_id text [ref: > Utilizador.id]
+  nome text
+  tipo text [note: 'distancia_total | numero_corridas | ...']
+  valor_alvo real
+  data_inicio bigint
+  data_fim bigint
+}
+
+Table ParticipanteDesafio [headercolor: #E67E22] {
+  desafio_id text [ref: > Desafio.id]
+  utilizador_id text [ref: > Utilizador.id]
+  progresso real [note: 'Calculado mas guardado: desempenho e privacidade']
+  estado text [note: 'convidado | aceite | concluido']
+  indexes {
+    (desafio_id, utilizador_id) [pk]
+  }
+}
+
+TableGroup Corridas {
+  Utilizador
+  RegistoPeso
+  AvaliacaoFisica
+  Corrida
+  PontoGPS
+}
+
+TableGroup MetasConquistas {
+  Meta
+  Conquista
+  ConquistaObtida
+}
+
+TableGroup TreinoAdaptativo {
+  PlanoTreino
+  TreinoBase
+  PlanoAtivo
+  TreinoPlaneado
+  AjusteCarga
+}
+
+TableGroup Social {
+  Amizade
+  Desafio
+  ParticipanteDesafio
+}
+
+// ---------- Notas soltas (post-its visíveis no desenho; arrastar para junto da tabela) ----------
+
+Note legenda {
+  '''
+  Cores: azul = só telemóvel (Room) | verde = telemóvel + online | laranja = só online (Firestore) | cinzento = catálogo fixo.
+  Tabelas verdes têm atualizado_em e apagado para a sincronização.
+  Recordes e estatísticas calculam-se a partir das corridas.
+  '''
+}
+Note nota_Utilizador { 'Utilizador: perfil da pessoa, dados que quase não mudam.' }
+Note nota_RegistoPeso { 'RegistoPeso: histórico do peso ao longo do tempo.' }
+Note nota_AvaliacaoFisica { 'AvaliacaoFisica: respostas do questionário, ponto de partida do plano.' }
+Note nota_Corrida { 'Corrida: cada corrida registada, resumo e percurso.' }
+Note nota_PontoGPS { 'PontoGPS: pontos GPS gravados durante a corrida.' }
+Note nota_PlanoTreino { 'PlanoTreino: planos base por objetivo e a meta a atingir.' }
+Note nota_TreinoBase { 'TreinoBase: modelos de sessão de cada fase do plano.' }
+Note nota_PlanoAtivo { 'PlanoAtivo: plano que a pessoa segue, com as datas calculadas.' }
+Note nota_TreinoPlaneado { 'TreinoPlaneado: cada sessão do plano, ajustada à pessoa.' }
+Note nota_AjusteCarga { 'AjusteCarga: histórico das decisões do treino adaptativo.' }
+Note nota_Meta { 'Meta: objetivo pessoal com prazo (ex.: 20 km/semana).' }
+Note nota_Conquista { 'Conquista: lista das medalhas que existem na app.' }
+Note nota_ConquistaObtida { 'ConquistaObtida: medalhas ganhas por cada pessoa.' }
+Note nota_Amizade { 'Amizade: pedidos e ligações de amizade.' }
+Note nota_Desafio { 'Desafio: desafio entre amigos, com meta e prazo.' }
+Note nota_ParticipanteDesafio { 'ParticipanteDesafio: quem participa em cada desafio e o progresso.' }

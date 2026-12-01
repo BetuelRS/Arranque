@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>Arranque · Modelo de dados</title>
+<style>
+  :root { --ink: #222; --muted: #777; --line: #555; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; color: var(--ink); font-family: "Segoe UI", Arial, sans-serif; }
+  .page { padding: 44px 50px; display: inline-block; }
+  header { display: flex; justify-content: space-between; align-items: flex-end;
+           border-bottom: 1.5px solid var(--ink); padding-bottom: 10px; margin-bottom: 12px; }
+  h1 { margin: 0; font-size: 26px; }
+  .meta { text-align: right; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .legend { font-size: 12.5px; color: var(--muted); margin-bottom: 26px; }
+  .legend b { color: var(--ink); }
+  #board { position: relative; }
+  #board svg { position: absolute; left: 0; top: 0; overflow: visible; }
+  .tbl { position: absolute; }
+  .box { border: 1.3px solid var(--ink); background: #fff; position: relative; z-index: 1; }
+  .box .hd { display: flex; justify-content: space-between; align-items: baseline;
+             background: #EDEDED; border-bottom: 1.3px solid var(--ink); padding: 5px 9px; }
+  .box .hd b { font-size: 14.5px; }
+  .box .hd span { font-size: 10.5px; color: var(--muted); }
+  .box table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .box td { padding: 2px 9px; height: 20px; white-space: nowrap; }
+  .box td.k { width: 44px; font-size: 10px; font-weight: 700; padding-right: 0; }
+  .box td.t { text-align: right; color: var(--muted); font-size: 11.5px; }
+  .nota { font-size: 11.5px; font-style: italic; color: var(--muted); padding: 4px 30px 0 2px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Arranque · Modelo de dados (referência)</h1>
+    <div class="meta">PAP 2026/2027 · 12.º TGPSI · Betuel Rocha de Souza · 26/11/2026</div>
+  </header>
+  <div class="legend">
+    <b>PK</b> chave primária &nbsp;·&nbsp; <b>FK</b> chave estrangeira &nbsp;·&nbsp; <b>?</b> pode ficar vazio
+    &nbsp;·&nbsp; a seta sai do campo FK e aponta para a tabela a que ele se liga
+    &nbsp;·&nbsp; no canto de cada tabela: onde fica (telemóvel, telemóvel + online, online ou catálogo fixo da app)
+  </div>
+  <div id="board"><svg id="lines"></svg></div>
+</div>
+
+<script>
+const ONDE = { local: "telemóvel", sync: "telemóvel + online", online: "online", cat: "catálogo" };
+// campo: [nome, tipo, flags]  flags: "pk", "fk:Tabela", "?" (pode ficar vazio)
+const T = {
+  Utilizador: { s: "sync", n: "Perfil da pessoa: dados que quase não mudam.", f: [
+    ["id","texto","pk"],["nome","texto"],["nome_publico","texto"],["email","texto"],
+    ["data_nascimento","data"],["sexo","texto"],["altura_cm","inteiro"],["data_criacao","data"]]},
+  RegistoPeso: { s: "sync", n: "Histórico do peso ao longo do tempo.", f: [
+    ["id","texto","pk"],["utilizador_id","texto","fk:Utilizador"],["data","data"],["peso_kg","real"]]},
+  AvaliacaoFisica: { s: "sync", n: "Respostas do questionário: ponto de partida do plano.", f: [
+    ["id","texto","pk"],["utilizador_id","texto","fk:Utilizador"],["data","data"],["nivel_atividade","texto"],
+    ["dias_por_semana","inteiro"],["km_semana_atual","real"],["maior_distancia_recente_m","real"],
+    ["minutos_seguidos","inteiro"],["tempo_5km_s","inteiro","?"],["restricoes_saude","sim/não"]]},
+  Corrida: { s: "sync", n: "Cada corrida registada: resumo e percurso.", f: [
+    ["id","texto","pk"],["utilizador_id","texto","fk:Utilizador"],["treino_id","texto","fk:TreinoPlaneado ?"],
+    ["inicio","data"],["fim","data"],["duracao_s","inteiro"],["tempo_total_s","inteiro"],
+    ["distancia_m","real"],["ritmo_medio_s_km","inteiro","?"],["ganho_elevacao_m","real","?"],
+    ["esforco","inteiro","?"],["visibilidade","texto"],["percurso","texto","?"],["sincronizada","sim/não"]]},
+  PontoGPS: { s: "local", n: "Pontos GPS gravados durante a corrida.", f: [
+    ["id","inteiro","pk"],["corrida_id","texto","fk:Corrida"],["segmento","inteiro"],["ordem","inteiro"],
+    ["latitude","real"],["longitude","real"],["altitude","real","?"],["precisao_m","real"],["instante","data"]]},
+  PlanoTreino: { s: "cat", n: "Planos base por objetivo e a meta a atingir.", f: [
+    ["id","texto","pk"],["objetivo","texto"],["nome","texto"],["volume_pico_semana","real"],
+    ["longa_alvo","real"],["semanas_reducao","inteiro"]]},
+  TreinoBase: { s: "cat", n: "Modelos de sessão de cada fase do plano.", f: [
+    ["id","texto","pk"],["plano_id","texto","fk:PlanoTreino"],["fase","texto"],["ordem","inteiro"],
+    ["tipo","texto"],["percentagem_volume","real"],["estrutura","texto","?"]]},
+  PlanoAtivo: { s: "sync", n: "Plano que a pessoa segue, com as datas calculadas.", f: [
+    ["id","texto","pk"],["utilizador_id","texto","fk:Utilizador"],["plano_id","texto","fk:PlanoTreino"],
+    ["avaliacao_id","texto","fk:AvaliacaoFisica"],["valor_alvo","real","?"],["data_inicio","data"],
+    ["data_pedida","data","?"],["data_estimada","data"],["data_minima","data"],["data_alvo","data"],
+    ["semana_atual","inteiro"],["fator_carga","real"],["estado","texto"]]},
+  TreinoPlaneado: { s: "sync", n: "Cada sessão do plano, ajustada à pessoa.", f: [
+    ["id","texto","pk"],["plano_ativo_id","texto","fk:PlanoAtivo"],["treino_base_id","texto","fk:TreinoBase"],
+    ["data_prevista","data"],["tipo","texto"],["distancia_alvo_m","real","?"],["duracao_alvo_s","inteiro","?"],
+    ["ritmo_alvo_s_km","inteiro","?"],["estrutura","texto","?"],["estado","texto"]]},
+  AjusteCarga: { s: "sync", n: "Histórico das decisões do treino adaptativo.", f: [
+    ["id","texto","pk"],["plano_ativo_id","texto","fk:PlanoAtivo"],["data","data"],["fator_antes","real"],
+    ["fator_depois","real"],["motivo","texto"]]},
+  Meta: { s: "sync", n: "Objetivo pessoal com prazo (ex.: 20 km/semana).", f: [
+    ["id","texto","pk"],["utilizador_id","texto","fk:Utilizador"],["tipo","texto"],["valor_alvo","real"],
+    ["data_inicio","data"],["data_fim","data"],["cumprida","sim/não"]]},
+  Conquista: { s: "cat", n: "Lista das medalhas que existem na app.", f: [
+    ["id","texto","pk"],["nome","texto"],["descricao","texto"],["tipo_condicao","texto"],["valor_condicao","real"]]},
+  ConquistaObtida: { s: "sync", n: "Medalhas ganhas por cada pessoa.", f: [
+    ["utilizador_id","texto","pk fk:Utilizador"],["conquista_id","texto","pk fk:Conquista"],["data","data"]]},
+  Amizade: { s: "online", n: "Pedidos e ligações de amizade.", f: [
+    ["utilizador_id","texto","pk fk:Utilizador"],["amigo_id","texto","pk fk:Utilizador"],["estado","texto"],["data","data"]]},
+  Desafio: { s: "online", n: "Desafio entre amigos, com meta e prazo.", f: [
+    ["id","texto","pk"],["criador_id","texto","fk:Utilizador"],["nome","texto"],["tipo","texto"],
+    ["valor_alvo","real"],["data_inicio","data"],["data_fim","data"]]},
+  ParticipanteDesafio: { s: "online", n: "Quem participa em cada desafio e o progresso.", f: [
+    ["desafio_id","texto","pk fk:Desafio"],["utilizador_id","texto","pk fk:Utilizador"],["progresso","real"],["estado","texto"]]},
+};
+
+const COLS = [
+  ["Conquista", "ConquistaObtida", "Meta", "Amizade", "Desafio", "ParticipanteDesafio"],
+  ["RegistoPeso", "Utilizador", "AvaliacaoFisica"],
+  ["PlanoAtivo", "Corrida", "PontoGPS"],
+  ["AjusteCarga", "PlanoTreino", "TreinoBase", "TreinoPlaneado"],
+];
+const COLW = 270, GAP = 130, VGAP = 34;
+const board = document.getElementById("board"), svg = document.getElementById("lines");
+const colOf = {}, wrap = {}, box = {};
+
+// 1. desenhar as tabelas
+COLS.forEach((col, i) => col.forEach(nome => {
+  colOf[nome] = i;
+  const t = T[nome];
+  const rows = t.f.map(([c, tipo, fl = ""], j) => {
+    const k = [fl.includes("pk") ? "PK" : "", fl.includes("fk:") ? "FK" : ""].filter(Boolean).join(" ");
+    const opt = fl.includes("?") ? " ?" : "";
+    return `<tr data-j="${j}"><td class="k">${k}</td><td>${c}</td><td class="t">${tipo}${opt}</td></tr>`;
+  }).join("");
+  const w = document.createElement("div");
+  w.className = "tbl"; w.style.left = i * (COLW + GAP) + "px"; w.style.width = COLW + "px";
+  w.innerHTML = `<div class="box"><div class="hd"><b>${nome}</b><span>${ONDE[t.s]}</span></div>
+                 <table>${rows}</table></div><div class="nota">${t.n}</div>`;
+  board.appendChild(w); wrap[nome] = w; box[nome] = w.querySelector(".box");
+}));
+
+// 2. empilhar as colunas e centrá-las na vertical
+const hCol = COLS.map(c => c.reduce((s, n) => s + wrap[n].offsetHeight, 0) + VGAP * (c.length - 1));
+const maxH = Math.max(...hCol);
+COLS.forEach((col, i) => { let y = (maxH - hCol[i]) / 2;
+  col.forEach(n => { wrap[n].style.top = y + "px"; y += wrap[n].offsetHeight + VGAP; }); });
+const BW = COLS.length * COLW + (COLS.length - 1) * GAP;
+board.style.width = BW + "px"; board.style.height = maxH + "px";
+svg.setAttribute("width", BW); svg.setAttribute("height", maxH);
+
+// 3. ligações
+const B = board.getBoundingClientRect();
+const rect = el => { const r = el.getBoundingClientRect();
+  return { l: r.left - B.left, r: r.right - B.left, t: r.top - B.top, b: r.bottom - B.top, cx: (r.left + r.right) / 2 - B.left }; };
+svg.innerHTML = `<defs><marker id="seta" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9"
+  markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs>`;
+const path = d => { const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  p.setAttribute("d", d); p.setAttribute("fill", "none"); p.setAttribute("stroke", "#555");
+  p.setAttribute("stroke-width", "1.3"); p.setAttribute("marker-end", "url(#seta)"); svg.appendChild(p); };
+
+const laterais = [];
+for (const [s, t] of Object.entries(T)) t.f.forEach(([, , fl = ""], j) => {
+  const m = fl.match(/fk:(\w+)/); if (!m) return;
+  const alvo = m[1], sb = rect(box[s]), tb = rect(box[alvo]);
+  if (colOf[s] === colOf[alvo]) {            // mesma coluna: linha vertical
+    const vx = sb.r - 16;   // junto à margem direita, fora do texto das notas
+    if (sb.t > tb.b) path(`M${vx},${sb.t} V${tb.b}`); else path(`M${vx},${sb.b} V${tb.t}`);
+    return;
+  }
+  const row = rect(box[s].querySelector(`tr[data-j="${j}"]`));
+  const dir = colOf[alvo] > colOf[s] ? 1 : -1;
+  laterais.push({ src: s, alvo, dir, ys: (row.t + row.b) / 2, sx: dir > 0 ? sb.r : sb.l, tx: dir > 0 ? tb.l : tb.r, tb,
+                  gap: Math.min(colOf[s], colOf[alvo]) });
+});
+// alturas já usadas por linhas que saem de cada tabela, em cada lado
+const ocupado = {};
+laterais.forEach(l => { const ld = l.dir > 0 ? "R" : "L"; (ocupado[l.src + ld] ??= []).push(l.ys); });
+const livre = (nome, lado, y) => { for (const o of ocupado[nome + lado] || []) if (Math.abs(o - y) < 9) return false; return true; };
+// ponto de entrada na tabela de destino: o mais direito possível, sem se sobreporem
+const porAlvo = {};
+laterais.forEach(l => (porAlvo[l.alvo + l.dir] ??= []).push(l));
+Object.values(porAlvo).forEach(g => { g.sort((a, b) => a.ys - b.ys);
+  g.forEach((l, i) => { l.yt = Math.min(Math.max(l.ys, l.tb.t + 40), l.tb.b - 10);
+    if (i) l.yt = Math.max(l.yt, g[i - 1].yt + 14);
+    const lado = l.dir > 0 ? "L" : "R"; while (!livre(l.alvo, lado, l.yt)) l.yt += 12; }); });
+// posição da descida no corredor entre colunas: as mais longas ficam junto ao destino
+const porGap = {};
+laterais.forEach(l => (porGap[l.gap + "|" + l.dir] ??= []).push(l));
+Object.values(porGap).forEach(g => { g.sort((a, b) => Math.abs(b.ys - b.yt) - Math.abs(a.ys - a.yt));
+  g.forEach((l, i) => { const gl = l.gap * (COLW + GAP) + COLW, gr = gl + GAP;
+    l.x = l.dir > 0 ? gr - 18 - i * 13 : gl + 18 + i * 13; }); });
+laterais.forEach(l => path(`M${l.sx},${l.ys} H${l.x} V${l.yt} H${l.tx}`));
+
+// 4. tamanho da página para o PDF
+const pg = document.querySelector(".page");
+const st = document.createElement("style");
+st.textContent = `@page { size: ${pg.offsetWidth}px ${pg.offsetHeight}px; margin: 0; }`;
+document.head.appendChild(st);
+</script>
+</body>
+</html>

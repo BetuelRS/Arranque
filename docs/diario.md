@@ -95,3 +95,21 @@ como foram resolvidas, as decisões e o próximo passo. Serve de base ao relató
 - **Próximo passo:** criar o projeto Android da Arranque.
 
 ---
+
+### 2026-11-27 (notebook)
+
+- **O que fiz:** preparei, a pedido do orientador, um desenho da base de dados (tabelas,
+  campos, ligações e uma frase sobre cada tabela). Ficou em `docs/base-de-dados/`: diagrama
+  em PDF e PNG, o esquema SQL e um ficheiro `.db` com as tabelas. Experimentei o dbdiagram.io,
+  mas acabei por preferir um diagrama ER clássico, a preto e branco.
+- **Decisões:**
+  - O desenho é só um exemplo para mostrar ao professor. Não é regra nem base para a app;
+    a base de dados vai mudar durante o desenvolvimento.
+  - Nova funcionalidade: o utilizador pode escolher até quando quer atingir o objetivo. A
+    app estima a duração pelas respostas do questionário e calcula uma data mínima segura;
+    nunca aceita uma data antes dessa.
+  - Peso, altura, idade e rotina passam a ser obrigatórios e usados nos cálculos.
+- **Próximo passo:** no desktop, criar o projeto Android da Arranque e começar pelo Google
+  Maps e pela Firebase.
+
+---

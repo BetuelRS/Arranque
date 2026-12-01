@@ -13,6 +13,9 @@ Orientador: Thiago Gonçalvez.
 - Treino adaptativo: planos por objetivo (começar a correr, perder peso,
   melhorar o ritmo, maratona) que aumentam, mantêm ou reduzem a carga
   consoante os treinos cumpridos e o ritmo alcançado.
+- Prazo do objetivo (27/11): a app estima a duração a partir do questionário; o utilizador
+  pode escolher outra data, mas nunca antes de uma data mínima segura calculada para ele.
+  Peso, altura, idade e rotina passam a obrigatórios e entram nos cálculos.
 - Contas e dados online (como o Strava): as corridas ficam no telemóvel e são
   sincronizadas com a nuvem.
 - Funcionalidade social (amigos e desafios): obrigatória desde 26/11/2026.
@@ -80,5 +83,8 @@ Orientador: Thiago Gonçalvez.
   diário/relatório no GitHub têm marcadores de conflito por resolver.
   `arranque-teste-googlemaps` ficou no pedido de permissão, por testar.
 - 26/11: decididos Google Maps, Firebase (online) e funcionalidade social obrigatória.
+- 27/11: diagrama da base de dados feito para mostrar ao orientador
+  (`docs/base-de-dados/`). É só um exemplo: não é regra nem base para a app.
 - Ainda não há projeto Android da Arranque.
-- Próximo passo: criar o projeto Android da Arranque.
+- Próximo passo (no desktop): criar o projeto Android da Arranque e começar pelo
+  Google Maps e pela Firebase.
