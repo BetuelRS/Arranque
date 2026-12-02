@@ -43,6 +43,10 @@ Orientador: Thiago Gonçalvez.
 - Versões: criar o projeto com o Android Studio atualizado e aceitar as do modelo; usar as
   BoM da Firebase e do Compose; depois congelar e só atualizar se uma biblioteca o exigir.
 - Chaves fora do Git: a do Maps em `local.properties`; `google-services.json` no `.gitignore`.
+- Chave do Maps (02/12): num projeto Google Cloud separado, só para o Maps, com conta de
+  faturação (obrigatória para o Maps, gratuito em Android). Assim a Firebase (`arranque-pap`)
+  fica no plano Spark, sem risco de custos. Chave restrita ao pacote + SHA-1 e ao Maps SDK
+  for Android.
 
 ## Decisões em aberto
 - Que sugestões dos professores entram (aquecimento e alongamentos, partilha de
@@ -96,7 +100,15 @@ Orientador: Thiago Gonçalvez.
 - Ordem: 1) criar o projeto ✅; 2) ligar a Firebase ✅ (projeto `arranque-pap`, app registada
   com SHA-1 do desktop, Auth email/palavra-passe, Firestore em Madrid em modo de produção;
   catálogo: plugin google-services 4.6.0, BoM 35.2.0, auth e firestore; Logcat confirma
-  "FirebaseApp initialization successful"); 3) Google Maps (a seguir).
+  "FirebaseApp initialization successful"; commit `53e32d0`); 3) Google Maps ✅ (projeto
+  Google Cloud `arranque-maps`, ligado à conta de faturação existente com €269 de crédito até
+  4/02/2027; orçamento "Alerta Arranque" de €1 só com alertas; Maps SDK for Android ativado;
+  chave restrita; Maps Compose 9.0.1; Java 17; `EcraMapa` em `MainActivity.kt` mostra Palmela
+  com marcador, testado no Redmi).
+- Próximo passo: localização do utilizador no mapa (permissão + Fused Location Provider).
 - Alterações da Firebase ainda sem commit no desktop (Gradle, catálogo, diário, CLAUDE.md).
-- Por fazer no notebook: juntar o SHA-1 de debug do notebook na Firebase (e na chave do
-  Maps); descarregar lá o `google-services.json`.
+- Chave do Maps: `MAPS_API_KEY` no `local.properties`, lida no `app/build.gradle.kts`
+  (`java.util.Properties` + `manifestPlaceholders`) e posta no Manifest (`<meta-data>`).
+- Por fazer no notebook: juntar o SHA-1 de debug do notebook na Firebase e na chave do
+  Maps; descarregar lá o `google-services.json`; acrescentar `MAPS_API_KEY` ao
+  `local.properties`.

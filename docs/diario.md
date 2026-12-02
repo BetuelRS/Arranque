@@ -178,7 +178,54 @@ como foram resolvidas, as decisões e o próximo passo. Serve de base ao relató
   atualizar versões quando uma biblioteca o exige. O plugin `kotlin-compose` subiu sozinho,
   porque usa `version.ref = "kotlin"`.
 - **Firebase ligada:** a app corre no Redmi e o Logcat mostra "FirebaseApp initialization
-  successful". A Fase 2 (Firebase) está concluída.
+  successful". A Fase 2 (Firebase) está concluída. Aprendi a usar o Logcat (o registo de
+  mensagens do telemóvel, filtrado com `package:mine` e uma palavra). Commit `53e32d0`.
+- **Google Maps, decisão:** o Maps exige uma conta de faturação com cartão na Google Cloud,
+  mesmo sendo gratuito em apps Android. Se a ligasse ao projeto `arranque-pap`, a Firebase
+  passava do plano gratuito Spark para o Blaze (pago conforme o uso). Decidi criar um projeto
+  Google Cloud separado só para a chave do Maps, para a Firebase continuar sem risco de custos.
+- **Google Cloud:** criei o projeto `Arranque Maps` (ID `arranque-maps`). A minha conta já tinha
+  uma conta de faturação ("My Billing Account", de um teste gratuito ativado antes, com €269 de
+  crédito até 4/02/2027) e o projeto novo ficou ligado a ela automaticamente. O projeto
+  `arranque-pap` (Firebase) não está ligado à faturação: a Firebase continua no plano Spark.
+- **Alerta de orçamento:** criei o orçamento "Alerta Arranque" (mensal, todos os projetos e
+  serviços, €1, emails aos 50%, 90% e 100% do gasto real). Escolhi "somente alertas" e não
+  o limite de gastos, que só funciona em alguns serviços e pode desligar coisas sem aviso.
+  Tirei os créditos da conta, para o alerta tocar com qualquer uso, mesmo pago pelos €269.
+- **Maps SDK for Android:** ativei a API no projeto `arranque-maps`. Antes tive de aceitar os
+  Termos de Serviço do Google Maps para o Espaço Económico Europeu (sem impacto num projeto
+  novo). A Google criou uma chave de API, que restringi a apps Android (`pt.betuel.arranque`
+  + SHA-1 do desktop) e só ao Maps SDK for Android. A chave não vai para o Git nem para prints.
+- **Chave na app:** pus `MAPS_API_KEY=...` no `local.properties` (ignorado pelo Git). No
+  `app/build.gradle.kts` leio esse ficheiro com `java.util.Properties` e passo a chave ao
+  Manifest com `manifestPlaceholders`; no `AndroidManifest.xml` há uma etiqueta `<meta-data>`
+  `com.google.android.geo.API_KEY` com o valor `${MAPS_API_KEY}`, que o Gradle troca pela chave
+  ao compilar. Erros pelo caminho: faltava o `import java.util.Properties` ("Unresolved
+  reference") e eu tinha posto os atributos da chave dentro da etiqueta `<application>` em vez
+  de numa `<meta-data>` própria (a app ia fechar ao abrir). Percebi a diferença entre os
+  atributos de uma etiqueta e o que fica dentro dela.
+- **A lembrar:** no notebook também tenho de acrescentar a linha `MAPS_API_KEY` ao
+  `local.properties`.
+- **Maps Compose:** juntei sozinho a biblioteca ao catálogo (`maps-compose`, com
+  `module = "group:name"` e `version.ref`) e ao `app/build.gradle.kts`. Tinha posto a 8.4.0, que
+  vi na documentação; passei para a 9.0.1, a mais recente. Traz consigo o Maps SDK
+  (`play-services-maps`). Aqui a versão é obrigatória porque não há nenhuma BoM a escolhê-la.
+- **Código do mapa (`MainActivity.kt`):** pesquisei e encontrei as peças (`LatLng`,
+  `rememberCameraPositionState`, `CameraPosition.fromLatLngZoom`, `Marker`), mas montei-as mal:
+  criei uma função minha chamada `GoogleMap` (com `fun`) em vez de chamar a da biblioteca,
+  usei o import do mapa antigo (`com.google.android.gms.maps.GoogleMap`) e pus os `remember`
+  fora de uma função `@Composable`. Depois de duas tentativas com pistas, o Claude escreveu o
+  ficheiro com comentários (nível 3) e acertei as 3 perguntas (o que fica dentro das chavetas
+  do `GoogleMap`, o zoom e a longitude negativa a oeste de Greenwich). O ecrã `EcraMapa` mostra
+  o mapa centrado em Palmela (zoom 15) com um marcador, respeitando o `innerPadding`.
+- **Java 17:** o Maps Compose 9 exige Java 17 ("Cannot inline bytecode built with JVM target
+  17 into bytecode that is being built with JVM target 11"); mudei o `compileOptions` de
+  `VERSION_11` para `VERSION_17`.
+- **Mapa a funcionar:** corri no Redmi e aparece o Google Maps centrado em Palmela, com o
+  marcador. A chave e as restrições funcionam. A Fase 3 (Google Maps) está concluída: as três
+  fases do arranque do projeto (projeto Android, Firebase, Google Maps) estão feitas.
+- **Próximo passo:** localização do utilizador no mapa (permissão em tempo de execução e
+  Fused Location Provider), a caminho do registo da corrida por GPS.
 - **A lembrar:** cada PC tem a sua chave de debug, logo um SHA-1 diferente. No notebook tenho de
   correr `.\gradlew signingReport` e juntar esse SHA-1 na Firebase (e depois na chave do Maps).
   O `google-services.json` não vai para o Git: no notebook descarrego-o outra vez da consola.
