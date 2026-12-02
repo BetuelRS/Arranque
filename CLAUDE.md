@@ -106,9 +106,14 @@ Orientador: Thiago Gonçalvez.
   chave restrita; Maps Compose 9.0.1; Java 17; `EcraMapa` em `MainActivity.kt` mostra Palmela
   com marcador, testado no Redmi).
 - Próximo passo: localização do utilizador no mapa (permissão + Fused Location Provider).
+- Cronograma (análise de 02/12): ~3 semanas de atraso no desenvolvimento (Room e GPS por
+  começar). Prioridade até à versão intermédia do fim do 1.º período: corrida por GPS gravada
+  na Room e listada. Online (sincronização) e social depois do núcleo.
 - Alterações da Firebase ainda sem commit no desktop (Gradle, catálogo, diário, CLAUDE.md).
 - Chave do Maps: `MAPS_API_KEY` no `local.properties`, lida no `app/build.gradle.kts`
   (`java.util.Properties` + `manifestPlaceholders`) e posta no Manifest (`<meta-data>`).
-- Por fazer no notebook: juntar o SHA-1 de debug do notebook na Firebase e na chave do
-  Maps; descarregar lá o `google-services.json`; acrescentar `MAPS_API_KEY` ao
-  `local.properties`.
+- Por fazer no notebook (primeira vez com o projeto lá): atualizar o Android Studio; `git pull`;
+  abrir a pasta Arranque; descarregar o `google-services.json` para `app/`; acrescentar
+  `MAPS_API_KEY` ao `local.properties`; correr `.\gradlew signingReport` e juntar o SHA-1 do
+  notebook na Firebase (Project settings → Your apps → Add fingerprint) e na chave do Maps
+  (Credenciais → chave → Apps Android → adicionar item).

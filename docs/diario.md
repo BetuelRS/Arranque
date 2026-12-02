@@ -224,6 +224,25 @@ como foram resolvidas, as decisões e o próximo passo. Serve de base ao relató
 - **Mapa a funcionar:** corri no Redmi e aparece o Google Maps centrado em Palmela, com o
   marcador. A chave e as restrições funcionam. A Fase 3 (Google Maps) está concluída: as três
   fases do arranque do projeto (projeto Android, Firebase, Google Maps) estão feitas.
+- **Ronda de perguntas estilo júri (6 perguntas abertas):** expliquei bem a arquitetura
+  offline (Room primeiro, Firebase depois), o `.gitignore`, o `innerPadding` e porque subi
+  versões. **A rever para a defesa:**
+  - BoM = lista de versões **compatíveis entre si** de uma família de bibliotecas (errei 3 vezes);
+  - o SHA-1 não impede compilar: impede a Google de aceitar a chave **com a app a correr**;
+  - `remember` guarda o estado entre redesenhos do ecrã (e ao rodar o telemóvel), não depois de
+    fechar a app;
+  - o catálogo de versões é um ficheiro próprio (`gradle/libs.versions.toml`);
+  - a Firebase não é só backup: contas, parte social e dados noutro telemóvel;
+  - modo de produção: tudo bloqueado, abrir com regras (cada utilizador só vê os seus dados);
+  - custos: dizer exatamente o que fiz (projeto separado, Firebase no Spark, Maps gratuito em
+    Android, **alerta** de €1 sem créditos, chave restrita). Não pus limites, só alertas.
+- **Ponto da situação face ao cronograma (02/12):** a base da app ficou pronta, mas a base de
+  dados local (Room) ainda não começou e o registo por GPS também não; no cronograma, a base
+  devia ter acabado em meados de novembro e o GPS devia estar a meio. Estou cerca de 3 semanas
+  atrasado no desenvolvimento. Entraram coisas que não estavam no cronograma (Firebase e
+  sincronização; funcionalidade social, que passou a obrigatória; prazo do objetivo).
+  Prioridade: ter a corrida por GPS gravada na Room e listada até à versão intermédia do fim do
+  1.º período; a parte online e a social vêm depois do núcleo da app.
 - **Próximo passo:** localização do utilizador no mapa (permissão em tempo de execução e
   Fused Location Provider), a caminho do registo da corrida por GPS.
 - **A lembrar:** cada PC tem a sua chave de debug, logo um SHA-1 diferente. No notebook tenho de
