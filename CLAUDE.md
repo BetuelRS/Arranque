@@ -66,6 +66,8 @@ Orientador: Thiago Gonçalvez.
 - Nunca fazer `git push` sem o Betuel pedir.
 - Registar no diário tudo o que o Betuel fizer ou decidir (criar o repositório
   no GitHub, instalar ferramentas, etc.), e não só o que se faz com o Claude.
+- Ir atualizando `docs/diario.md` e "Estado atual" ao longo da sessão, a cada passo
+  concluído, e não só no fim (pedido do Betuel, 01/12).
 - No fim de cada sessão, acrescentar uma entrada a `docs/diario.md` e
   atualizar "Estado atual" neste ficheiro.
 - Documentos da PAP (guião, plano, cronograma) estão em `docs/pap/`.
@@ -88,5 +90,13 @@ Orientador: Thiago Gonçalvez.
 - 26/11: decididos Google Maps, Firebase (online) e funcionalidade social obrigatória.
 - 27/11: diagrama da base de dados feito para mostrar ao orientador
   (`docs/base-de-dados/`). É só um exemplo: não é regra nem base para a app.
-- 01/12 (desktop): a começar o projeto Android da Arranque na raiz do repositório.
-  Ordem: 1) criar o projeto; 2) ligar a Firebase; 3) Google Maps.
+- 01/12 (desktop): projeto Android criado na raiz do repositório (Empty Activity/Compose,
+  AGP 9.5.3, Compose BoM 2026.02.01, targetSdk 37), a correr no Redmi. Commit `2c6d11d`.
+- 02/12: Kotlin subido de 2.2.10 para 2.4.21 (o Firebase Auth 25 exige-o).
+- Ordem: 1) criar o projeto ✅; 2) ligar a Firebase ✅ (projeto `arranque-pap`, app registada
+  com SHA-1 do desktop, Auth email/palavra-passe, Firestore em Madrid em modo de produção;
+  catálogo: plugin google-services 4.6.0, BoM 35.2.0, auth e firestore; Logcat confirma
+  "FirebaseApp initialization successful"); 3) Google Maps (a seguir).
+- Alterações da Firebase ainda sem commit no desktop (Gradle, catálogo, diário, CLAUDE.md).
+- Por fazer no notebook: juntar o SHA-1 de debug do notebook na Firebase (e na chave do
+  Maps); descarregar lá o `google-services.json`.

@@ -113,3 +113,74 @@ como foram resolvidas, as decisões e o próximo passo. Serve de base ao relató
   Maps e pela Firebase.
 
 ---
+
+### 2026-12-01 (desktop)
+
+- **Apps de teste:** dei por concluídos os testes com MapLibre e Google Maps. Não vou voltar a
+  eles; o que aprendi lá fica para o projeto principal.
+- **Metodologia de trabalho com o Claude:** ele diz-me o que fazer passo a passo e explica em
+  detalhe. Quando é código, primeiro pesquiso eu; se não souber, ele explica melhor e mostra o
+  código; se ainda não souber, escreve-o com comentários e faz-me perguntas para ver se percebi.
+- **Projeto Android criado:** atualizei o Android Studio e criei o projeto na raiz do
+  repositório, com o modelo *Empty Activity* (Compose). Nome `Arranque`, pacote
+  `pt.betuel.arranque`, minSdk 26 (Android 8.0), configuração em Kotlin DSL. Versões que o
+  modelo trouxe: AGP 9.5.3, Kotlin 2.2.10, Compose BoM 2026.02.01, targetSdk 37.
+  Corri a app no Redmi ("Hello Android!").
+- **O que aprendi:** o Gradle descarrega bibliotecas, compila e empacota a app; é preciso fazer
+  *Sync* sempre que mudo um ficheiro `.gradle.kts` ou o `libs.versions.toml` (catálogo de
+  versões). `setContent` define o que a Activity desenha; `@Composable` marca funções de
+  interface, que só se chamam dentro de outras `@Composable`; `@Preview` só serve para a
+  pré-visualização no Android Studio. Errei a pergunta sobre o `innerPadding`: sem ele, a app
+  não fecha, o texto fica por baixo da barra de estado (por causa do `enableEdgeToEdge()`).
+- **Git:** primeiro commit do projeto Android. O `local.properties`, a `.idea/` e as pastas de
+  build ficam fora do Git; o Gradle Wrapper (`gradlew`) vai para o Git, para os dois PCs usarem
+  a mesma versão do Gradle.
+- **Firebase, consola (feito):** criei o projeto `arranque-pap` (sem Google Analytics, plano
+  gratuito Spark). Registei a app Android `pt.betuel.arranque` com o SHA-1 de debug do desktop
+  (obtido com `.\gradlew signingReport`) e pus o `google-services.json` na pasta `app/` (o Git
+  ignora-o). Ativei o Authentication com email e palavra-passe. Criei a base de dados
+  Firestore (edição Standard, `(default)`, localização `europe-southwest1`, Madrid, que é
+  permanente) em modo de produção: começa tudo bloqueado e as regras vão sendo abertas
+  conforme a app precisar.
+- **Firebase, Gradle:** comecei por copiar as linhas da consola e encontrei os erros com
+  pistas (plugin Android pedido duas vezes; na app o plugin `google-services` deve ser
+  aplicado, sem `apply false` nem versão). A passagem para o catálogo de versões
+  (`libs.versions.toml`) não consegui acabar sozinho: o Claude escreveu-a com comentários e
+  fez-me perguntas. Versões: plugin `google-services` 4.6.0, Firebase BoM 35.2.0 (que escolhe
+  Auth 25.0.0 e Firestore 27.2.0).
+- **O que aprendi:** a raiz declara os plugins (`apply false`) e a app aplica-os. A BoM é uma
+  lista de versões testadas juntas: as bibliotecas Firebase não levam versão e mudam todas
+  quando mudo a da BoM (errei esta). Sem o `google-services.json` na pasta `app/` a compilação
+  falha, porque o plugin o lê ao compilar (também errei esta).
+- **Parei aqui:** falta fazer o Sync, correr no Redmi e confirmar no Logcat a mensagem
+  "FirebaseApp initialization successful". Depois disso, commit e passar ao Google Maps.
+
+---
+
+### 2026-12-02 (desktop)
+
+- **Revisão:** o Claude explicou-me ficheiro a ficheiro o que mudou na configuração da
+  Firebase: o que eu tinha feito certo (versões no catálogo, bibliotecas certas, tirar o
+  plugin repetido), o erro que ele corrigiu (versão do plugin repetida no `app/build.gradle.kts`)
+  e o que ele arrumou no catálogo (`[libraries]` e `[plugins]`).
+- **A rever (BoM):** voltei a errar a pergunta da BoM. O `35.2.0` é a versão da *lista*, não
+  das bibliotecas (Auth 25.0.0, Firestore 27.2.0). Uma biblioteca Firebase nova entra no
+  catálogo **sem versão**; a versão só aparece uma vez, na BoM.
+- **Mais 3 perguntas (2 certas):** percebi que a BoM serve para as bibliotecas serem
+  compatíveis e que, sem o plugin aplicado na app, compila mas a Firebase não arranca. Errei:
+  no notebook, o que impede a compilação é faltar o `google-services.json`; o SHA-1 só conta
+  com a app a correr (mapa e "Entrar com Google").
+- **Erro ao correr a app:** o Sync correu bem, mas a compilação falhou com "Module was
+  compiled with an incompatible version of Kotlin. The binary version of its metadata is
+  2.4.0, expected version is 2.2.0". O Firebase Auth 25.0.0 foi feito com Kotlin 2.4 e o
+  projeto usava o Kotlin 2.2.10 do modelo (um compilador só lê bibliotecas da sua versão ou da
+  seguinte). **Decisão:** subi o Kotlin para 2.4.21 no catálogo, de acordo com a regra de só
+  atualizar versões quando uma biblioteca o exige. O plugin `kotlin-compose` subiu sozinho,
+  porque usa `version.ref = "kotlin"`.
+- **Firebase ligada:** a app corre no Redmi e o Logcat mostra "FirebaseApp initialization
+  successful". A Fase 2 (Firebase) está concluída.
+- **A lembrar:** cada PC tem a sua chave de debug, logo um SHA-1 diferente. No notebook tenho de
+  correr `.\gradlew signingReport` e juntar esse SHA-1 na Firebase (e depois na chave do Maps).
+  O `google-services.json` não vai para o Git: no notebook descarrego-o outra vez da consola.
+
+---

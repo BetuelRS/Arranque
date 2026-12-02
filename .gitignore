@@ -19,3 +19,6 @@ secrets.properties
 
 # Firebase
 google-services.json
+
+# Prints temporários
+/print/

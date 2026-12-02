@@ -1,6 +1,8 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    // Aplica o plugin da Firebase nesta app. Sem versão: já foi declarada na raiz.
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -52,4 +54,9 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+
+    // Firebase: platform() diz ao Gradle que a BoM é uma lista de versões, não uma biblioteca.
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)      // contas (registo e login)
+    implementation(libs.firebase.firestore) // base de dados na nuvem
 }
