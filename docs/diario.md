@@ -277,3 +277,50 @@ como foram resolvidas, as decisões e o próximo passo. Serve de base ao relató
   mesma chave de debug nos dois PCs.
 
 ---
+
+### 2026-12-03 (desktop)
+
+- **O que fiz:** voltei ao desktop. O repositório já estava em dia com o GitHub. Atualizei as
+  ferramentas do Android SDK pelo Android Studio (Android Emulator 37.3.10 e Platform-Tools
+  37.0.3, onde está o `adb`). São ferramentas do PC, não bibliotecas da app: não mexem nas
+  versões congeladas do projeto.
+- **Começo da localização:** plano em 4 passos: 1) permissões no Manifest; 2) pedido da
+  permissão em tempo de execução; 3) ponto azul no mapa; 4) Fused Location Provider para ler a
+  posição e centrar o mapa. O serviço em primeiro plano fica para quando gravarmos a corrida.
+- **Passo 1 da localização (permissões no Manifest) ✅:** pesquisei a diferença entre
+  `ACCESS_FINE_LOCATION` (posição precisa, GPS) e `ACCESS_COARSE_LOCATION` (aproximada) e
+  declarei as duas no `AndroidManifest.xml`, dentro de `<manifest>` e fora de `<application>`.
+  Primeiro escrevi a COARSE duas vezes e corrigi para COARSE + FINE.
+  **A rever para a defesa:** no Android 12 o utilizador pode escolher "Precisa" ou
+  "Aproximada", por isso pedem-se as duas (se a app pedir só a FINE, o sistema ignora o pedido);
+  não peço `ACCESS_BACKGROUND_LOCATION`: a corrida vai ser gravada por um serviço em primeiro
+  plano, que não precisa dela. Pedir só as permissões necessárias.
+- **Passo 2, parte A (estado da permissão) ✅:** em `EcraMapa`, obtive o contexto com
+  `LocalContext.current` e criei `var temPermissao by remember { mutableStateOf(...) }`, com o
+  valor inicial de `checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) ==
+  PackageManager.PERMISSION_GRANTED`. Erros pelo caminho: um `import android.R` metido pelo
+  Alt+Enter (apaguei: a app tem o seu próprio `R`); uma função `Permissao()` que ninguém chamava
+  (um Composable só corre se outro o chamar); falta do `ContextCompat`; `permisson` mal escrito;
+  imports repetidos (Ctrl+Alt+O arruma-os).
+  **A rever para a defesa:** recomposição = o Compose volta a correr a função quando um estado
+  muda; sem `remember`, o estado era recriado a cada recomposição e perdia o valor; mudar um
+  estado só redesenha, não executa ações; `checkSelfPermission` só **vê** se a permissão foi
+  dada (não mostra nada) e devolve um `Int` (0 = dada, -1 = não dada), o `Boolean` vem da
+  comparação; quem **mostra a janela** é `lancador.launch(...)`.
+- **Passo 2, parte B (lançador) ✅:** criei `val lancador = rememberLauncherForActivityResult(
+  ActivityResultContracts.RequestMultiplePermissions()) { resultado -> ... }`. No callback,
+  `temPermissao = resultado[Manifest.permission.ACCESS_FINE_LOCATION] == true`. Precisei do
+  nível 2 (explicação e código mostrado). Perguntas: 3 de 4.
+  **A rever para a defesa:** o callback corre mais tarde, quando o utilizador responde; o
+  `resultado` é um `Map` (permissão -> dada?) e ler uma chave dá `Boolean?`, por isso
+  `== true` (parte A: `Int` -> `Boolean` com `== PERMISSION_GRANTED`; parte B: `Boolean?` ->
+  `Boolean` com `== true`); criar o lançador só prepara o pedido, não mostra a janela.
+- **Próximo passo:** parte C do passo 2: pesquisar `LaunchedEffect` (para que serve, o que é a
+  chave, o que recebe o `launch` com `RequestMultiplePermissions`), responder às perguntas e
+  escrever o pedido. Depois, no fim do passo 2, repetir as perguntas sobre `checkSelfPermission`
+  (ver vs perguntar; devolve `Int`). A seguir, passo 3 (ponto azul no mapa).
+- **A lembrar:** no desktop, a variável `JAVA_HOME` aponta para uma pasta que já não existe
+  (`C:\Users\Betuel\tools\jdk\jdk-21.0.12.1+1`): o Android Studio funciona, mas o `.\gradlew`
+  no terminal falha. Corrigir mais tarde (apontar para o Java do Android Studio, `jbr`).
+
+---

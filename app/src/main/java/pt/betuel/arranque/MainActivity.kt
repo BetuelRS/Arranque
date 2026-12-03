@@ -1,14 +1,25 @@
 package pt.betuel.arranque
 
+
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat.checkSelfPermission
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.GoogleMap
@@ -17,9 +28,11 @@ import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberUpdatedMarkerState
 import pt.betuel.arranque.ui.theme.ArranqueTheme
 
+
 // Coordenadas de Palmela: latitude (norte/sul) e longitude (este/oeste).
 // Fica fora das funções porque é só um valor fixo, não precisa de Compose.
 val palmela = LatLng(38.5690, -8.9010)
+
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,6 +53,36 @@ class MainActivity : ComponentActivity() {
 // Ecrã com o mapa centrado em Palmela e um marcador.
 @Composable
 fun EcraMapa(modifier: Modifier = Modifier) {
+
+    // Contexto da app: o checkSelfPermission precisa dele para saber de que app se trata.
+    val context = LocalContext.current
+
+    //Estado da permissão: true se a localização já foi dada
+    //"by" deixa usar o temPermissao como um boolean normal (sem .value)
+    // "var" porque o valor vai mudar quando o utilizador responder à janela.
+
+    var temPermissao by remember {
+        mutableStateOf(
+            checkSelfPermission(
+                context,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+        )
+    }
+
+    // Lançador do pedido de permissões.
+    // O contrato diz ao Android: "quero pedir várias permissões de uma vez".
+    // O bloco { resultado -> ... } é o callback: o Android corre-o mais tarde,
+    // quando o utilizador responder à janela.
+    val lancador = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { resultado ->
+        // resultado é um Map: permissão -> foi dada (true/false).
+        // "== true" converte o Boolean? (pode ser null) num Boolean.
+        // Só a FINE conta: a localização aproximada não chega para uma corrida.
+        temPermissao = resultado[Manifest.permission.ACCESS_FINE_LOCATION] == true
+    }
+
     // Estado da câmara: para onde o mapa está a "olhar".
     // O bloco { } corre só da primeira vez e define a posição inicial:
     // centrada em Palmela, com zoom 15 (nível de ruas de uma cidade).
@@ -65,3 +108,4 @@ fun EcraMapa(modifier: Modifier = Modifier) {
         )
     }
 }
+

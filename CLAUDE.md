@@ -68,6 +68,8 @@ Orientador: Thiago Gonçalvez.
 - Há dois PCs (notebook e desktop). Fazer `git pull` ao começar e
   `git commit` + `git push` ao acabar.
 - Nunca fazer `git push` sem o Betuel pedir.
+- Commits: é o Betuel que os faz. O Claude diz os comandos e sugere a mensagem, mas não corre
+  `git add`/`git commit` (03/12: o Claude fez um commit sozinho e foi desfeito).
 - Registar no diário tudo o que o Betuel fizer ou decidir (criar o repositório
   no GitHub, instalar ferramentas, etc.), e não só o que se faz com o Claude.
 - Ir atualizando `docs/diario.md` e "Estado atual" ao longo da sessão, a cada passo
@@ -87,6 +89,10 @@ Orientador: Thiago Gonçalvez.
   que confirme que a alteração ficou guardada (a 02/12 uma restrição da chave não ficou).
 - Perguntas para verificar o que aprendeu: depois de cada parte, escolha múltipla com
   respostas plausíveis, sem respostas óbvias e sem explicar a resposta na legenda das opções;
+  sempre com a ferramenta de perguntas (AskUserQuestion), nunca em texto no chat (03/12: a
+  resposta aparecia como sugestão na caixa de escrita). Também as perguntas de pesquisa.
+  Depois de cada ronda, mostrar pergunta a pergunta: a resposta dele, se acertou, a certa e
+  porquê, antes de passar ao passo seguinte (pedido de 03/12);
   explicar depois os erros. De vez em quando, uma ronda de perguntas abertas estilo júri da
   PAP, avaliada como um júri (o que esteve bem, o que faltou, onde o júri o apanhava).
 - Revisão de código: ler e compilar do lado do Claude antes de o Betuel correr a app; apontar
@@ -116,7 +122,16 @@ Orientador: Thiago Gonçalvez.
   4/02/2027; orçamento "Alerta Arranque" de €1 só com alertas; Maps SDK for Android ativado;
   chave restrita; Maps Compose 9.0.1; Java 17; `EcraMapa` em `MainActivity.kt` mostra Palmela
   com marcador, testado no Redmi).
-- Próximo passo: localização do utilizador no mapa (permissão + Fused Location Provider).
+- Localização (03/12, desktop), plano em 4 passos: 1) permissões no Manifest ✅ (FINE + COARSE,
+  sem BACKGROUND); 2) pedido em tempo de execução, em `EcraMapa`: parte A ✅ (`temPermissao` com
+  `checkSelfPermission`), parte B ✅ (`lancador` com `RequestMultiplePermissions`), parte C por
+  fazer (`LaunchedEffect` + `lancador.launch(arrayOf(FINE, COARSE))`); 3) ponto azul
+  (`isMyLocationEnabled`); 4) Fused Location Provider para centrar o mapa.
+- Próximo passo: parte C. O Betuel vai pesquisar `LaunchedEffect` e depois responder às
+  perguntas. No fim do passo 2, repetir as perguntas sobre `checkSelfPermission` (ver vs
+  perguntar; devolve `Int`), que ele errou.
+- Desktop: `JAVA_HOME` aponta para uma pasta inexistente; para correr o `gradlew` do lado do
+  Claude, usar `JAVA_HOME="C:/Program Files/Android/Android Studio/jbr"`.
 - Cronograma (análise de 02/12): ~3 semanas de atraso no desenvolvimento (Room e GPS por
   começar). Prioridade até à versão intermédia do fim do 1.º período: corrida por GPS gravada
   na Room e listada. Online (sincronização) e social depois do núcleo.
