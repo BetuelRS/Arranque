@@ -82,6 +82,17 @@ Orientador: Thiago Gonçalvez.
   1) dizer o que é preciso e mandar o Betuel pesquisar; 2) se ele não souber, explicar
   mais e mostrar o código; 3) se ainda não souber, escrever o código com comentários e
   fazer perguntas para confirmar que percebeu.
+- Ritmo: um passo de cada vez, com calma; esperar que o Betuel confirme antes do passo
+  seguinte. Nas consolas (Firebase, Google Cloud), dizer exatamente onde clicar e pedir-lhe
+  que confirme que a alteração ficou guardada (a 02/12 uma restrição da chave não ficou).
+- Perguntas para verificar o que aprendeu: depois de cada parte, escolha múltipla com
+  respostas plausíveis, sem respostas óbvias e sem explicar a resposta na legenda das opções;
+  explicar depois os erros. De vez em quando, uma ronda de perguntas abertas estilo júri da
+  PAP, avaliada como um júri (o que esteve bem, o que faltou, onde o júri o apanhava).
+- Revisão de código: ler e compilar do lado do Claude antes de o Betuel correr a app; apontar
+  os erros com pistas, sem os corrigir logo (salvo no nível 3 da metodologia).
+- Prints: o Betuel guarda-os em `print/` (ignorada pelo Git). A chave do Maps nunca vai para o
+  chat nem para prints.
 - A PAP avalia o trabalho do aluno. Não escrever o relatório por ele.
 - Texto para o projeto em português de Portugal.
 
