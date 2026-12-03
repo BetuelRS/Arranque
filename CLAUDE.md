@@ -109,11 +109,12 @@ Orientador: Thiago Gonçalvez.
 - Cronograma (análise de 02/12): ~3 semanas de atraso no desenvolvimento (Room e GPS por
   começar). Prioridade até à versão intermédia do fim do 1.º período: corrida por GPS gravada
   na Room e listada. Online (sincronização) e social depois do núcleo.
-- Alterações da Firebase ainda sem commit no desktop (Gradle, catálogo, diário, CLAUDE.md).
 - Chave do Maps: `MAPS_API_KEY` no `local.properties`, lida no `app/build.gradle.kts`
   (`java.util.Properties` + `manifestPlaceholders`) e posta no Manifest (`<meta-data>`).
-- Por fazer no notebook (primeira vez com o projeto lá): atualizar o Android Studio; `git pull`;
-  abrir a pasta Arranque; descarregar o `google-services.json` para `app/`; acrescentar
-  `MAPS_API_KEY` ao `local.properties`; correr `.\gradlew signingReport` e juntar o SHA-1 do
-  notebook na Firebase (Project settings → Your apps → Add fingerprint) e na chave do Maps
-  (Credenciais → chave → Apps Android → adicionar item).
+- Notebook (03/12): Android Studio atualizado, `git pull` feito e pasta Arranque aberta ✅.
+  SHA-1 de debug do notebook: `6F:EC:5A:D8:D6:67:63:BF:0B:DB:8B:32:27:C3:4D:B7:05:58:B4:18`.
+  SHA-1 do notebook na Firebase ✅; `google-services.json` em `app/` ✅; `MAPS_API_KEY` no
+  `local.properties` ✅. Chave do Maps: a restrição Apps Android estava vazia (a de 02/12 não
+  ficou guardada); agora tem o pacote com os SHA-1 do desktop e do notebook ✅.
+  Testado no Redmi a partir do notebook: mapa e Firebase a funcionar ✅. O projeto funciona
+  nos dois PCs. Ao trocar de PC é preciso desinstalar a app (assinaturas de debug diferentes).

@@ -250,3 +250,30 @@ como foram resolvidas, as decisões e o próximo passo. Serve de base ao relató
   O `google-services.json` não vai para o Git: no notebook descarrego-o outra vez da consola.
 
 ---
+
+### 2026-12-03 (notebook)
+
+- **O que fiz:** primeira vez com o projeto no notebook. Atualizei o Android Studio, fiz
+  `git pull` e abri a pasta Arranque (o Gradle sincronizou e criou o `local.properties`).
+  Juntei o SHA-1 da chave de debug do notebook à app Android na Firebase (Project settings →
+  Your apps → Add fingerprint); a app tem agora duas impressões digitais, desktop e notebook.
+  Descarreguei o `google-services.json` outra vez da consola e pu-lo em `app/` (não vem com o
+  `git pull` porque está no `.gitignore`).
+  Copiei a chave do Maps da Google Cloud (projeto `arranque-maps` → Credenciais) para o
+  `local.properties` do notebook (`MAPS_API_KEY=...`).
+  Na chave do Maps (Credenciais → chave → Restrições de aplicações → Apps Android), juntei o
+  pacote `pt.betuel.arranque` com o SHA-1 do notebook e com o SHA-1 do desktop (copiado da
+  Firebase), e confirmei que os dois itens ficaram guardados.
+- **Dificuldades:** ao abrir a chave do Maps, a lista de apps Android estava vazia: a restrição
+  ao pacote + SHA-1 do desktop, registada a 02/12, afinal não tinha ficado guardada (o mapa
+  funcionava porque a chave não tinha restrição de aplicações; só a das APIs).
+- **Teste:** fiz Sync do Gradle e corri a app no Redmi a partir do notebook. O Android Studio
+  avisou que a app instalada tinha outra assinatura (a da chave de debug do desktop) e
+  desinstalei-a. O mapa apareceu centrado em Palmela e o Logcat mostra "FirebaseApp
+  initialization successful". O projeto funciona nos dois PCs.
+- **Como resolvi:** acrescentei os dois PCs à lista e voltei a abrir a chave para confirmar.
+- **A lembrar:** ao trocar de PC, o telemóvel pede para desinstalar a app (assinaturas
+  diferentes) e os dados locais perdem-se. Quando houver corridas na Room, pensar em usar a
+  mesma chave de debug nos dois PCs.
+
+---
