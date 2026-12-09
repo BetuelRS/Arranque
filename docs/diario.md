@@ -400,5 +400,52 @@ como foram resolvidas, as decisões e o próximo passo. Serve de base ao relató
   de mapa.
 - **Teste no Redmi ✅ (passo 3 concluído):** mapa normal centrado em Palmela, ponto azul na
   minha posição e botão "a minha localização" a levar a câmara até ele.
-- **Próximo passo:** passo 4, Fused Location Provider para obter a posição no código e centrar o
-  mapa nela ao abrir (pesquisa primeiro; é preciso uma biblioteca nova, `play-services-location`).
+- **Passo 4 (Fused Location Provider), pesquisa e perguntas (4 de 4):** "fused" porque junta
+  GPS, Wi-Fi, rede móvel e sensores; a biblioteca `play-services-location` entra como a Maps
+  Compose (versão e biblioteca no `libs.versions.toml`, `implementation` no
+  `app/build.gradle.kts`); para gravar a corrida usa-se `requestLocationUpdates` (posições
+  repetidas); o `cameraPositionState.animate(...)` é `suspend` e precisa de uma corrotina
+  (`LaunchedEffect`).
+  **A rever para a defesa:** para centrar o mapa uma vez, `getCurrentLocation` (posição fresca);
+  o `lastLocation` é mais rápido mas pode estar desatualizado ou ser `null`.
+- **Passo 4, parte A (biblioteca) ✅:** acrescentei `play-services-location` 21.4.0 (a versão
+  mais recente publicada na tabela oficial "Set up Google Play services") ao `libs.versions.toml`
+  e ao `app/build.gradle.kts`, com um comentário próprio (não é do Maps, é do Google Play
+  services). O Claude acrescentou o comentário no catálogo e arrumou os espaços. Sync sem erros,
+  compila.
+- **Passo 4, parte B (obter a posição), pesquisa e perguntas (4 de 4):** o cliente obtém-se com
+  `LocationServices.getFusedLocationProviderClient(context)`; `PRIORITY_HIGH_ACCURACY` pede a
+  posição mais precisa (GPS, mais bateria; as outras são `BALANCED_POWER_ACCURACY`, `LOW_POWER` e
+  `PASSIVE`); o `getCurrentLocation` devolve uma `Task` (o resultado chega mais tarde, no
+  `addOnSuccessListener`, como o callback do lançador); a posição vem `null` se a localização
+  estiver desligada ou se não houver posição a tempo.
+  **A rever para a defesa:** sem permissão não vem `null`: dá `SecurityException`.
+- **Passo 4, parte B, código ✅:** escrevi o estado `posicaoAtual` (`mutableStateOf<LatLng?>(null)`)
+  e um `LaunchedEffect(temPermissao)` que obtém o cliente, chama o `getCurrentLocation` com
+  `PRIORITY_HIGH_ACCURACY` e, no `addOnSuccessListener`, guarda a posição como `LatLng`. Erro:
+  escrevi `location.altitude` em vez de `location.longitude` (sugestão errada do autocompletar);
+  compilava porque ambos são `Double`. Precisei do nível 2 para o encontrar. O aviso de lint que o
+  Claude previu (`MissingPermission`) não apareceu: o lint vê o `checkSelfPermission` no mesmo
+  `EcraMapa`. Compila.
+- **Perguntas (3 de 4):** errei quantas vezes corre o `LaunchedEffect(temPermissao)` na primeira
+  abertura: são duas (ao aparecer o ecrã, com `false`, e o `if` não faz nada; depois, quando a
+  permissão é dada e a chave muda).
+  **A rever para a defesa:** o `LaunchedEffect` corre sempre quando o ecrã aparece; a chave só
+  decide se volta a correr; o compilador verifica tipos, não significados.
+- **Passo 4, parte C (mover a câmara), código:** escrevi um `LaunchedEffect(posicaoAtual)`,
+  depois do `cameraPositionState`, que copia o `posicaoAtual` para uma `val posicao` e, se não
+  for `null`, chama `cameraPositionState.animate(CameraUpdateFactory.newLatLngZoom(posicao, 17f))`.
+  Compila. Pedi ao Claude que escrevesse os comentários deste bloco e arrumasse os espaços
+  (`) {`, linha em branco).
+  **A rever para a defesa:** a `val` local evita o erro de "smart cast": o `posicaoAtual` é uma
+  propriedade delegada (`by`) e o Kotlin não garante que não muda entre o `if` e o `animate`.
+- **Perguntas sobre a parte C (3 de 4):** acertei a `val` local (smart cast), a chave (com
+  `Unit` a câmara nunca se mexia) e que o bloco corre duas vezes (desta vez certo). Errei porque
+  é que o efeito fica depois do `cameraPositionState`: é uma regra do Kotlin (uma `val` só existe
+  depois de declarada; antes, "Unresolved reference"), não uma ordem dos efeitos do Compose.
+- **Teste no Redmi ✅ (passo 4 concluído):** a câmara desliza de Palmela até ao ponto azul. Testei
+  também a primeira abertura (tirei a permissão nas definições): a janela voltou a aparecer e,
+  depois de dar a permissão, a câmara foi até mim sem reabrir a app.
+- **Localização concluída (os 4 passos).** Pausei o trabalho aqui.
+- **Próximo passo:** começar a gravação da corrida (`requestLocationUpdates` num serviço em
+  primeiro plano; depois guardar na Room e listar), a combinar com o Claude.

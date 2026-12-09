@@ -122,21 +122,21 @@ Orientador: Thiago Gonçalvez.
   4/02/2027; orçamento "Alerta Arranque" de €1 só com alertas; Maps SDK for Android ativado;
   chave restrita; Maps Compose 9.0.1; Java 17; `EcraMapa` em `MainActivity.kt` mostra Palmela
   com marcador, testado no Redmi).
-- Localização (03/12, desktop), plano em 4 passos: 1) permissões no Manifest ✅ (FINE + COARSE,
-  sem BACKGROUND); 2) pedido em tempo de execução, em `EcraMapa`: parte A ✅ (`temPermissao` com
-  `checkSelfPermission`), parte B ✅ (`lancador` com `RequestMultiplePermissions`), parte C ✅
-  (09/12, desktop: `LaunchedEffect(Unit)` + `if (!temPermissao)` com `arrayOf(FINE, COARSE)`;
-  comentário do porquê via nível 2, copiado do exemplo; perguntas 3/4; testado no Redmi: janela
-  ao abrir, não volta a aparecer depois de dada) → passo 2 ✅; 3) ponto azul
-  (`isMyLocationEnabled`); 4) Fused Location Provider para centrar o mapa.
-- Passo 3 (ponto azul), 09/12: perguntas 4/4; `MapProperties(mapType = NORMAL,
-  isMyLocationEnabled = temPermissao)` passado em `properties`, escrito por ele, compila (sem
-  permissão daria `SecurityException`). Satélite trocado por NORMAL; comentário com o porquê
-  (sugerido pelo Claude). Testado no Redmi ✅ → passo 3 ✅. Commit `ee90aa4` (passos 2 e 3).
-- Próximo passo: passo 4 (Fused Location Provider para centrar o mapa), nível 1: pesquisa do
-  Betuel. Falta a dependência `play-services-location` no catálogo (ainda não existe). Ainda a rever: `checkSelfPermission` só
-  **vê**, quem **pergunta** é o `lancador.launch` (errou outra vez a 09/12; o `Int` já acertou);
-  pedir-lhe que explique o comentário do `LaunchedEffect` por palavras dele.
+- Localização ✅ (03/12 a 09/12), em `EcraMapa` (`MainActivity.kt`): 1) permissões FINE + COARSE
+  no Manifest, sem BACKGROUND; 2) pedido em tempo de execução (`temPermissao` com
+  `checkSelfPermission`, `lancador` com `RequestMultiplePermissions`, `LaunchedEffect(Unit)` que
+  pede as duas); 3) ponto azul (`MapProperties(mapType = NORMAL, isMyLocationEnabled =
+  temPermissao)`); 4) Fused Location Provider (`play-services-location` 21.4.0; estado
+  `posicaoAtual`; `LaunchedEffect(temPermissao)` com `getCurrentLocation(PRIORITY_HIGH_ACCURACY)`;
+  `LaunchedEffect(posicaoAtual)` com `cameraPositionState.animate(newLatLngZoom(..., 17f))`).
+  Tudo testado no Redmi, incluindo a 1.ª abertura (a câmara vai até ele logo depois de dar a
+  permissão). Commit `ee90aa4` (passos 2 e 3); o passo 4 fica no commit do fim de 09/12.
+- A rever com ele: `checkSelfPermission` só **vê**, quem **pergunta** é o `lancador.launch` (errou
+  2 vezes); explicar por palavras dele os comentários do `LaunchedEffect` (o do passo 2 foi
+  copiado do exemplo; os da parte C do passo 4 foram escritos pelo Claude); a ordem das
+  declarações é regra do Kotlin, não do Compose.
+- Próximo passo (a combinar com ele): começar a gravação da corrida, o núcleo em atraso. Ideia:
+  `requestLocationUpdates` num serviço em primeiro plano, e depois guardar na Room e listar.
 - Desktop: `JAVA_HOME` aponta para uma pasta inexistente; para correr o `gradlew` do lado do
   Claude, usar `JAVA_HOME="C:/Program Files/Android/Android Studio/jbr"`.
 - Cronograma (análise de 02/12): ~3 semanas de atraso no desenvolvimento (Room e GPS por

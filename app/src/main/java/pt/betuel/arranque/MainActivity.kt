@@ -21,6 +21,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat.checkSelfPermission
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
+import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.GoogleMap
@@ -89,12 +92,47 @@ fun EcraMapa(modifier: Modifier = Modifier) {
         // Pedir a permissão é um efeito secundário (abre uma janela do sistema).
         // Fica num LaunchedEffect para não ser repetido a cada recomposição;
         // com a chave Unit, que nunca muda, corre só uma vez, quando o ecrã aparece.
-        if (!temPermissao){
+        if (!temPermissao) {
             lancador.launch(arrayOf(
                 Manifest.permission.ACCESS_FINE_LOCATION,
                 Manifest.permission.ACCESS_COARSE_LOCATION
                 )
             )
+        }
+    }
+
+    // Guarda a posição atual do utilizador.
+    // É do tipo LatLng? porque inicialmente ainda não conhecemos a localização,
+    // por isso começa com null.
+    var posicaoAtual by remember {
+        mutableStateOf<LatLng?>(null)
+    }
+
+    // Este LaunchedEffect depende de temPermissao.
+    // Sempre que o valor da permissão mudar, o bloco volta a executar.
+    LaunchedEffect(temPermissao) {
+        // Só tentamos obter a localização se o utilizador tiver dado permissão.
+        if (temPermissao) {
+            // Obtém o cliente responsável pelos serviços de localização do dispositivo.
+            val cliente = LocationServices.getFusedLocationProviderClient(context)
+
+            // Solicita a localização atual com elevada precisão.
+            // O segundo parâmetro é null porque não precisamos de um token de cancelamento.
+            cliente.getCurrentLocation(
+                Priority.PRIORITY_HIGH_ACCURACY,
+                null
+            ).addOnSuccessListener { location ->
+                // Verifica se foi possível obter uma localização válida.
+                if (location != null) {
+                    // Converte a localização recebida (Location) para LatLng,
+                    // utilizando a latitude e a longitude.
+                    // Guarda o resultado no estado posicaoAtual.
+                    posicaoAtual = LatLng(
+                        location.latitude,
+                        location.longitude
+                    )
+                }
+            }
         }
     }
 
@@ -105,6 +143,21 @@ fun EcraMapa(modifier: Modifier = Modifier) {
     // voltava a Palmela sempre que o ecrã se redesenhasse.
     val cameraPositionState = rememberCameraPositionState {
         position = CameraPosition.fromLatLngZoom(palmela, 15f)
+    }
+
+    // Centra a câmara na posição do utilizador.
+    // A chave é o posicaoAtual: o bloco corre quando o ecrã aparece (ainda null, não faz nada)
+    // e volta a correr quando a posição chega do Fused Location Provider.
+    // Está num LaunchedEffect porque o animate é uma função suspend: precisa de uma corrotina.
+    LaunchedEffect(posicaoAtual) {
+        // Cópia local: o posicaoAtual é um estado (propriedade delegada com "by") e pode mudar
+        // entre o if e o animate, por isso o Kotlin não garante que deixou de ser null.
+        // Numa val local o valor não muda, e depois do if o Kotlin já a trata como LatLng.
+        val posicao = posicaoAtual
+        if (posicao != null) {
+            // newLatLngZoom: para onde ir e com que zoom (17 = nível da rua).
+            cameraPositionState.animate(CameraUpdateFactory.newLatLngZoom(posicao, 17f))
+        }
     }
 
     // Estado do marcador: onde ele está no mapa.

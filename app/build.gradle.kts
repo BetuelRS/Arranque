@@ -69,6 +69,9 @@ dependencies {
     implementation(libs.firebase.auth)      // contas (registo e login)
     implementation(libs.firebase.firestore) // base de dados na nuvem
 
-    //GoogleMaps
+    // Google Maps
     implementation(libs.maps.compose)
+
+    // Google Play services
+    implementation(libs.play.services.location) // localização (Fused Location Provider)
 }
