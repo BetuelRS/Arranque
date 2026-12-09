@@ -124,16 +124,18 @@ Orientador: Thiago Gonçalvez.
   com marcador, testado no Redmi).
 - Localização (03/12, desktop), plano em 4 passos: 1) permissões no Manifest ✅ (FINE + COARSE,
   sem BACKGROUND); 2) pedido em tempo de execução, em `EcraMapa`: parte A ✅ (`temPermissao` com
-  `checkSelfPermission`), parte B ✅ (`lancador` com `RequestMultiplePermissions`), parte C quase
-  feita (09/12, notebook: pesquisa do `LaunchedEffect` e perguntas 9/10; `LaunchedEffect(Unit)` +
-  `if (!temPermissao)` escrito por ele e a compilar, mas o `arrayOf` só tem a FINE e o comentário
-  não diz porquê); 3) ponto azul (`isMyLocationEnabled`); 4) Fused Location Provider para centrar
-  o mapa.
-- Próximo passo: o Betuel corrige o `arrayOf` (falta a COARSE) e o comentário (porquê o
-  `LaunchedEffect`, acentos); o Claude volta a verificar; teste no Redmi (desinstalar a app ao
-  trocar de PC). No fim do passo 2, repetir as perguntas sobre `checkSelfPermission` (ver vs
-  perguntar; devolve `Int`), que ele errou. Também a rever: o `LaunchedEffect` só pode ser chamado
-  numa função `@Composable` (errou a 09/12).
+  `checkSelfPermission`), parte B ✅ (`lancador` com `RequestMultiplePermissions`), parte C ✅
+  (09/12, desktop: `LaunchedEffect(Unit)` + `if (!temPermissao)` com `arrayOf(FINE, COARSE)`;
+  comentário do porquê via nível 2, copiado do exemplo; perguntas 3/4; testado no Redmi: janela
+  ao abrir, não volta a aparecer depois de dada) → passo 2 ✅; 3) ponto azul
+  (`isMyLocationEnabled`); 4) Fused Location Provider para centrar o mapa.
+- Passo 3 (ponto azul), 09/12: perguntas 4/4; `MapProperties(mapType = SATELLITE,
+  isMyLocationEnabled = temPermissao)` passado em `properties`, escrito por ele, compila (sem
+  permissão daria `SecurityException`). Falta-lhe justificar o satélite e pôr no comentário o
+  porquê do `temPermissao`.
+- Próximo passo: testar o ponto azul no Redmi; depois, passo 4 (Fused Location Provider). Ainda a rever: `checkSelfPermission` só
+  **vê**, quem **pergunta** é o `lancador.launch` (errou outra vez a 09/12; o `Int` já acertou);
+  pedir-lhe que explique o comentário do `LaunchedEffect` por palavras dele.
 - Desktop: `JAVA_HOME` aponta para uma pasta inexistente; para correr o `gradlew` do lado do
   Claude, usar `JAVA_HOME="C:/Program Files/Android/Android Studio/jbr"`.
 - Cronograma (análise de 02/12): ~3 semanas de atraso no desenvolvimento (Room e GPS por

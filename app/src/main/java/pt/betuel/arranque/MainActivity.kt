@@ -24,6 +24,8 @@ import androidx.core.content.ContextCompat.checkSelfPermission
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.GoogleMap
+import com.google.maps.android.compose.MapProperties
+import com.google.maps.android.compose.MapType
 import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberUpdatedMarkerState
@@ -58,10 +60,9 @@ fun EcraMapa(modifier: Modifier = Modifier) {
     // Contexto da app: o checkSelfPermission precisa dele para saber de que app se trata.
     val context = LocalContext.current
 
-    //Estado da permissão: true se a localização já foi dada
-    //"by" deixa usar o temPermissao como um boolean normal (sem .value)
+    // Estado da permissão: true se a localização já foi dada.
+    // "by" deixa usar o temPermissao como um boolean normal (sem .value).
     // "var" porque o valor vai mudar quando o utilizador responder à janela.
-
     var temPermissao by remember {
         mutableStateOf(
             checkSelfPermission(
@@ -85,9 +86,15 @@ fun EcraMapa(modifier: Modifier = Modifier) {
     }
 
     LaunchedEffect(Unit) {
-        //pede a permissao 1 vez se nao tiver sido dada
+        // Pedir a permissão é um efeito secundário (abre uma janela do sistema).
+        // Fica num LaunchedEffect para não ser repetido a cada recomposição;
+        // com a chave Unit, que nunca muda, corre só uma vez, quando o ecrã aparece.
         if (!temPermissao){
-            lancador.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION))
+            lancador.launch(arrayOf(
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+                )
+            )
         }
     }
 
@@ -103,10 +110,21 @@ fun EcraMapa(modifier: Modifier = Modifier) {
     // Estado do marcador: onde ele está no mapa.
     val palmelaMarkerState = rememberUpdatedMarkerState(position = palmela)
 
+    // MapProperties é uma classe da biblioteca do Google Maps Compose.
+    // Permite configurar propriedades visuais e funcionamento do mapa.
+    // O GoogleMap recebe o objeto MapProperties através do parâmetro chamado properties.
+    // isMyLocationEnabled é o que faz aparecer o pontinho azul, é um valor booleano.
+    // Então ele recebe o valor de temPermissao.
+    val mapProperties = MapProperties(
+        mapType = MapType.SATELLITE,
+        isMyLocationEnabled = temPermissao
+    )
+
     // Chamamos o GoogleMap da biblioteca Maps Compose (não o criamos).
     GoogleMap(
         modifier = modifier.fillMaxSize(),          // ocupa o espaço todo que lhe dão
-        cameraPositionState = cameraPositionState   // usa a câmara que definimos acima
+        cameraPositionState = cameraPositionState,  // usa a câmara que definimos acima
+        properties = mapProperties                  // tipo de mapa e ponto azul
     ) {
         // Tudo o que fica dentro destas chavetas é desenhado em cima do mapa.
         Marker(

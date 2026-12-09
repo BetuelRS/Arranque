@@ -351,3 +351,42 @@ como foram resolvidas, as decisões e o próximo passo. Serve de base ao relató
   (ponto azul).
 
 ---
+
+### 2026-12-09 (desktop)
+
+- **O que fiz:** troquei para o desktop (já estava igual ao GitHub, sem `git pull` a fazer) e
+  acabei a parte C do passo 2.
+- **Correções à parte C:** pus a COARSE no `arrayOf` (agora pede FINE e COARSE). O comentário
+  do `LaunchedEffect` não explicava o porquê: não percebi com as pistas e passámos ao nível 2 da
+  metodologia (o Claude explicou a recomposição e mostrou um exemplo de comentário, que usei).
+  Compila.
+  **A rever para a defesa:** sem o `LaunchedEffect`, o pedido ficava solto no corpo da função e
+  era lançado de novo a cada recomposição (enquanto o utilizador não responde, `temPermissao`
+  continua `false`); pedir uma permissão é um efeito secundário; com a chave `Unit`, que nunca
+  muda, o bloco corre só uma vez, quando o ecrã aparece. Tenho de saber dizer o comentário por
+  palavras minhas.
+- **Perguntas (3 de 4):** acertei no `LaunchedEffect` (pedido repetido sem ele; `Unit` = chave que
+  nunca muda; só dentro de `@Composable`, que antes tinha errado) e que o `checkSelfPermission`
+  devolve `Int`. Voltei a errar "ver vs perguntar": o `checkSelfPermission` só **vê** se a
+  permissão já foi dada, não mostra nada; quem **pergunta** (mostra a janela) é o
+  `lancador.launch`.
+- **Teste no Redmi ✅ (passo 2 concluído):** desinstalei a app (vinha do notebook) e corri a
+  partir do desktop. Ao abrir, apareceu a janela a pedir a localização (Precisa/Aproximada);
+  escolhi "Precisa" e "Apenas enquanto a app estiver a ser usada". Ao fechar e voltar a abrir, a
+  janela já não apareceu: o `checkSelfPermission` viu que a permissão já estava dada.
+- **Passo 3 (ponto azul), pesquisa e perguntas (4 de 4):** o `MapProperties` passa-se ao
+  `GoogleMap` no parâmetro `properties`; o `isMyLocationEnabled` só desenha o ponto azul (não
+  centra a câmara: isso é o passo 4); ligado sem permissão, o mapa lança uma `SecurityException` e
+  a app vai abaixo, por isso usa-se o `temPermissao` em vez de `true`.
+  **A rever para a defesa:** como o `temPermissao` é um estado, quando o utilizador dá a
+  permissão o Compose recompõe e o ponto azul aparece logo, sem reiniciar a app.
+- **Passo 3, código:** criei um `MapProperties` com `isMyLocationEnabled = temPermissao` e
+  passei-o ao `GoogleMap` em `properties`. Tinha posto também trânsito e edifícios, vindos de um
+  exemplo; tirei-os. Fiquei com `mapType = MapType.SATELLITE`. Compila. O Claude arrumou o código
+  a meu pedido (o `mapProperties` passou para junto do mapa, pontuação dos comentários, linhas em
+  branco a mais).
+  **A rever:** o comentário diz o que o `isMyLocationEnabled` recebe, mas não porquê (sem
+  permissão a app ia abaixo com uma `SecurityException`); saber justificar o mapa de satélite
+  numa app de corrida (gasta mais dados, a linha do percurso vê-se pior).
+- **Commit:** esqueci-me de fazer commit no fim do passo 2; fiz um só para os passos 2 e 3.
+- **Próximo passo:** testar o ponto azul no Redmi.
