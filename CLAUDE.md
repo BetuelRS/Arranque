@@ -129,11 +129,12 @@ Orientador: Thiago Gonçalvez.
   comentário do porquê via nível 2, copiado do exemplo; perguntas 3/4; testado no Redmi: janela
   ao abrir, não volta a aparecer depois de dada) → passo 2 ✅; 3) ponto azul
   (`isMyLocationEnabled`); 4) Fused Location Provider para centrar o mapa.
-- Passo 3 (ponto azul), 09/12: perguntas 4/4; `MapProperties(mapType = SATELLITE,
+- Passo 3 (ponto azul), 09/12: perguntas 4/4; `MapProperties(mapType = NORMAL,
   isMyLocationEnabled = temPermissao)` passado em `properties`, escrito por ele, compila (sem
-  permissão daria `SecurityException`). Falta-lhe justificar o satélite e pôr no comentário o
-  porquê do `temPermissao`.
-- Próximo passo: testar o ponto azul no Redmi; depois, passo 4 (Fused Location Provider). Ainda a rever: `checkSelfPermission` só
+  permissão daria `SecurityException`). Satélite trocado por NORMAL; comentário com o porquê
+  (sugerido pelo Claude). Testado no Redmi ✅ → passo 3 ✅. Commit `ee90aa4` (passos 2 e 3).
+- Próximo passo: passo 4 (Fused Location Provider para centrar o mapa), nível 1: pesquisa do
+  Betuel. Falta a dependência `play-services-location` no catálogo (ainda não existe). Ainda a rever: `checkSelfPermission` só
   **vê**, quem **pergunta** é o `lancador.launch` (errou outra vez a 09/12; o `Int` já acertou);
   pedir-lhe que explique o comentário do `LaunchedEffect` por palavras dele.
 - Desktop: `JAVA_HOME` aponta para uma pasta inexistente; para correr o `gradlew` do lado do

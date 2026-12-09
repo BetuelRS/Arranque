@@ -388,5 +388,17 @@ como foram resolvidas, as decisões e o próximo passo. Serve de base ao relató
   **A rever:** o comentário diz o que o `isMyLocationEnabled` recebe, mas não porquê (sem
   permissão a app ia abaixo com uma `SecurityException`); saber justificar o mapa de satélite
   numa app de corrida (gasta mais dados, a linha do percurso vê-se pior).
-- **Commit:** esqueci-me de fazer commit no fim do passo 2; fiz um só para os passos 2 e 3.
-- **Próximo passo:** testar o ponto azul no Redmi.
+- **Commit:** esqueci-me de fazer commit no fim do passo 2; fiz um só para os passos 2 e 3
+  (`ee90aa4`).
+- **Tipo de mapa e comentário:** o satélite vinha de um exemplo da internet. Troquei para
+  `MapType.NORMAL` (é o valor por omissão, mas deixei-o escrito para se ver que foi escolha):
+  mostra ruas e nomes, gasta menos dados móveis e a linha do percurso vai ver-se melhor num fundo
+  claro do que numa fotografia aérea. Os outros tipos: `HYBRID` (satélite com ruas), `TERRAIN`
+  (relevo, mais para trilhos) e `NONE`. O comentário do `mapProperties` passou a dizer porque se
+  usa o `temPermissao` (sem permissão, `SecurityException`) e que o ponto aparece logo por ser
+  um estado (sugestão do Claude). Ideia para o futuro, se sobrar tempo: botão para trocar o tipo
+  de mapa.
+- **Teste no Redmi ✅ (passo 3 concluído):** mapa normal centrado em Palmela, ponto azul na
+  minha posição e botão "a minha localização" a levar a câmara até ele.
+- **Próximo passo:** passo 4, Fused Location Provider para obter a posição no código e centrar o
+  mapa nela ao abrir (pesquisa primeiro; é preciso uma biblioteca nova, `play-services-location`).

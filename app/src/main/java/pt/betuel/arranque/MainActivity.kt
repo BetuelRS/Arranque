@@ -113,10 +113,12 @@ fun EcraMapa(modifier: Modifier = Modifier) {
     // MapProperties é uma classe da biblioteca do Google Maps Compose.
     // Permite configurar propriedades visuais e funcionamento do mapa.
     // O GoogleMap recebe o objeto MapProperties através do parâmetro chamado properties.
-    // isMyLocationEnabled é o que faz aparecer o pontinho azul, é um valor booleano.
-    // Então ele recebe o valor de temPermissao.
+    // isMyLocationEnabled mostra o ponto azul na posição do utilizador.
+    // Recebe o temPermissao e não true: sem permissão, o mapa lança uma SecurityException
+    // e a app vai abaixo. Como o temPermissao é um estado, quando o utilizador dá a
+    // permissão o ecrã é recomposto e o ponto azul aparece logo.
     val mapProperties = MapProperties(
-        mapType = MapType.SATELLITE,
+        mapType = MapType.NORMAL,
         isMyLocationEnabled = temPermissao
     )
 
