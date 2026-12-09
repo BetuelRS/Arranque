@@ -324,3 +324,30 @@ como foram resolvidas, as decisões e o próximo passo. Serve de base ao relató
   no terminal falha. Corrigir mais tarde (apontar para o Java do Android Studio, `jbr`).
 
 ---
+
+### 2026-12-09 (notebook)
+
+- **O que fiz:** fiz `git pull` no notebook (não havia nada de novo) e retomei a localização na
+  parte C do passo 2 (pedido da permissão com `LaunchedEffect`).
+- **Pesquisa do `LaunchedEffect` e perguntas (9 de 10):** o `LaunchedEffect` lança uma corrotina
+  ligada ao composable: corre quando ele entra no ecrã, é cancelada quando ele sai e volta a
+  correr (cancela e relança) quando a chave muda; com `Unit` corre só uma vez. Efeito secundário
+  = ação fora de descrever o ecrã (janela do sistema, rede, base de dados). O `launch` do
+  `RequestMultiplePermissions` recebe um `Array<String>` (`arrayOf(FINE, COARSE)`) e não espera
+  pela resposta: o `temPermissao` só muda no callback. Com "Aproximada", o `temPermissao` fica
+  `false`, porque só conta a FINE.
+  **A rever para a defesa:** o `LaunchedEffect` só pode ser chamado dentro de uma função
+  `@Composable` (errei: respondi "em qualquer função"), porque precisa da composição para saber
+  quando começar e quando cancelar.
+- **Passo 2, parte C (pedido da permissão), primeira versão:** escrevi sozinho, a seguir ao
+  `lancador`, um `LaunchedEffect(Unit)` com `if (!temPermissao) { lancador.launch(arrayOf(...)) }`
+  e o import certo (`androidx.compose.runtime.LaunchedEffect`). Compila. Na revisão do Claude
+  ficaram duas coisas por corrigir: o `arrayOf` só tem a FINE (falta a COARSE: no Android 12, pedir
+  só a FINE faz o sistema ignorar o pedido) e o comentário diz o que faz mas não porque está num
+  `LaunchedEffect` (e falta-lhe os acentos). Ainda não testei no Redmi.
+- **Próximo passo (desktop):** corrigir o `arrayOf` e o comentário, o Claude volta a verificar e
+  testo no Redmi (a janela de permissão deve aparecer ao abrir a app; ao trocar de PC, desinstalar
+  a app primeiro). Depois, repetir as perguntas sobre o `checkSelfPermission` e passar ao passo 3
+  (ponto azul).
+
+---

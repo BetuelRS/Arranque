@@ -124,12 +124,16 @@ Orientador: Thiago Gonçalvez.
   com marcador, testado no Redmi).
 - Localização (03/12, desktop), plano em 4 passos: 1) permissões no Manifest ✅ (FINE + COARSE,
   sem BACKGROUND); 2) pedido em tempo de execução, em `EcraMapa`: parte A ✅ (`temPermissao` com
-  `checkSelfPermission`), parte B ✅ (`lancador` com `RequestMultiplePermissions`), parte C por
-  fazer (`LaunchedEffect` + `lancador.launch(arrayOf(FINE, COARSE))`); 3) ponto azul
-  (`isMyLocationEnabled`); 4) Fused Location Provider para centrar o mapa.
-- Próximo passo: parte C. O Betuel vai pesquisar `LaunchedEffect` e depois responder às
-  perguntas. No fim do passo 2, repetir as perguntas sobre `checkSelfPermission` (ver vs
-  perguntar; devolve `Int`), que ele errou.
+  `checkSelfPermission`), parte B ✅ (`lancador` com `RequestMultiplePermissions`), parte C quase
+  feita (09/12, notebook: pesquisa do `LaunchedEffect` e perguntas 9/10; `LaunchedEffect(Unit)` +
+  `if (!temPermissao)` escrito por ele e a compilar, mas o `arrayOf` só tem a FINE e o comentário
+  não diz porquê); 3) ponto azul (`isMyLocationEnabled`); 4) Fused Location Provider para centrar
+  o mapa.
+- Próximo passo: o Betuel corrige o `arrayOf` (falta a COARSE) e o comentário (porquê o
+  `LaunchedEffect`, acentos); o Claude volta a verificar; teste no Redmi (desinstalar a app ao
+  trocar de PC). No fim do passo 2, repetir as perguntas sobre `checkSelfPermission` (ver vs
+  perguntar; devolve `Int`), que ele errou. Também a rever: o `LaunchedEffect` só pode ser chamado
+  numa função `@Composable` (errou a 09/12).
 - Desktop: `JAVA_HOME` aponta para uma pasta inexistente; para correr o `gradlew` do lado do
   Claude, usar `JAVA_HOME="C:/Program Files/Android/Android Studio/jbr"`.
 - Cronograma (análise de 02/12): ~3 semanas de atraso no desenvolvimento (Room e GPS por

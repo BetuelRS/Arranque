@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -81,6 +82,13 @@ fun EcraMapa(modifier: Modifier = Modifier) {
         // "== true" converte o Boolean? (pode ser null) num Boolean.
         // Só a FINE conta: a localização aproximada não chega para uma corrida.
         temPermissao = resultado[Manifest.permission.ACCESS_FINE_LOCATION] == true
+    }
+
+    LaunchedEffect(Unit) {
+        //pede a permissao 1 vez se nao tiver sido dada
+        if (!temPermissao){
+            lancador.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION))
+        }
     }
 
     // Estado da câmara: para onde o mapa está a "olhar".
