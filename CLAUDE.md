@@ -118,8 +118,8 @@ Orientador: Thiago Gonçalvez.
   com SHA-1 do desktop, Auth email/palavra-passe, Firestore em Madrid em modo de produção;
   catálogo: plugin google-services 4.6.0, BoM 35.2.0, auth e firestore; Logcat confirma
   "FirebaseApp initialization successful"; commit `53e32d0`); 3) Google Maps ✅ (projeto
-  Google Cloud `arranque-maps`, ligado à conta de faturação existente com €269 de crédito até
-  4/02/2027; orçamento "Alerta Arranque" de €1 só com alertas; Maps SDK for Android ativado;
+  Google Cloud `arranque-maps`, ligado a uma conta de faturação, com orçamento só com alertas;
+  Maps SDK for Android ativado;
   chave restrita; Maps Compose 9.0.1; Java 17; `EcraMapa` em `MainActivity.kt` mostra Palmela
   com marcador, testado no Redmi).
 - Localização ✅ (03/12 a 09/12), em `EcraMapa` (`MainActivity.kt`): 1) permissões FINE + COARSE
@@ -149,7 +149,6 @@ Orientador: Thiago Gonçalvez.
 - Chave do Maps: `MAPS_API_KEY` no `local.properties`, lida no `app/build.gradle.kts`
   (`java.util.Properties` + `manifestPlaceholders`) e posta no Manifest (`<meta-data>`).
 - Notebook (03/12): Android Studio atualizado, `git pull` feito e pasta Arranque aberta ✅.
-  SHA-1 de debug do notebook: `6F:EC:5A:D8:D6:67:63:BF:0B:DB:8B:32:27:C3:4D:B7:05:58:B4:18`.
   SHA-1 do notebook na Firebase ✅; `google-services.json` em `app/` ✅; `MAPS_API_KEY` no
   `local.properties` ✅. Chave do Maps: a restrição Apps Android estava vazia (a de 02/12 não
   ficou guardada); agora tem o pacote com os SHA-1 do desktop e do notebook ✅.

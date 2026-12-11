@@ -185,13 +185,13 @@ como foram resolvidas, as decisões e o próximo passo. Serve de base ao relató
   passava do plano gratuito Spark para o Blaze (pago conforme o uso). Decidi criar um projeto
   Google Cloud separado só para a chave do Maps, para a Firebase continuar sem risco de custos.
 - **Google Cloud:** criei o projeto `Arranque Maps` (ID `arranque-maps`). A minha conta já tinha
-  uma conta de faturação ("My Billing Account", de um teste gratuito ativado antes, com €269 de
-  crédito até 4/02/2027) e o projeto novo ficou ligado a ela automaticamente. O projeto
+  uma conta de faturação (de um teste gratuito ativado antes) e o projeto novo ficou ligado a
+  ela automaticamente. O projeto
   `arranque-pap` (Firebase) não está ligado à faturação: a Firebase continua no plano Spark.
-- **Alerta de orçamento:** criei o orçamento "Alerta Arranque" (mensal, todos os projetos e
-  serviços, €1, emails aos 50%, 90% e 100% do gasto real). Escolhi "somente alertas" e não
+- **Alerta de orçamento:** criei um orçamento mensal baixo, para todos os projetos e
+  serviços, com emails aos 50%, 90% e 100% do gasto real. Escolhi "somente alertas" e não
   o limite de gastos, que só funciona em alguns serviços e pode desligar coisas sem aviso.
-  Tirei os créditos da conta, para o alerta tocar com qualquer uso, mesmo pago pelos €269.
+  Tirei os créditos da conta, para o alerta tocar com qualquer uso, mesmo pago pelos créditos.
 - **Maps SDK for Android:** ativei a API no projeto `arranque-maps`. Antes tive de aceitar os
   Termos de Serviço do Google Maps para o Espaço Económico Europeu (sem impacto num projeto
   novo). A Google criou uma chave de API, que restringi a apps Android (`pt.betuel.arranque`
@@ -235,7 +235,7 @@ como foram resolvidas, as decisões e o próximo passo. Serve de base ao relató
   - a Firebase não é só backup: contas, parte social e dados noutro telemóvel;
   - modo de produção: tudo bloqueado, abrir com regras (cada utilizador só vê os seus dados);
   - custos: dizer exatamente o que fiz (projeto separado, Firebase no Spark, Maps gratuito em
-    Android, **alerta** de €1 sem créditos, chave restrita). Não pus limites, só alertas.
+    Android, **alerta** de orçamento sem créditos, chave restrita). Não pus limites, só alertas.
 - **Ponto da situação face ao cronograma (02/12):** a base da app ficou pronta, mas a base de
   dados local (Room) ainda não começou e o registo por GPS também não; no cronograma, a base
   devia ter acabado em meados de novembro e o GPS devia estar a meio. Estou cerca de 3 semanas
