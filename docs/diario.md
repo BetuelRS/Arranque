@@ -449,3 +449,29 @@ como foram resolvidas, as decisões e o próximo passo. Serve de base ao relató
 - **Localização concluída (os 4 passos).** Pausei o trabalho aqui.
 - **Próximo passo:** começar a gravação da corrida (`requestLocationUpdates` num serviço em
   primeiro plano; depois guardar na Room e listar), a combinar com o Claude.
+
+---
+
+### 2026-12-11 (notebook)
+
+- **O que fiz:** troquei para o notebook. O repositório já estava igual ao GitHub (sem nada
+  para puxar). Retomei a partir da localização concluída (4 passos) para começar a gravação da
+  corrida.
+- **Revisão da localização (2 de 4):** acertei que quem faz aparecer a janela é o
+  `lancador.launch` (o `checkSelfPermission` só verifica) e que, com o efeito da câmara antes do
+  `cameraPositionState`, não compila ("Unresolved reference", regra do Kotlin).
+  **A rever para a defesa:** o `remember` só guarda valores enquanto o ecrã existe; ao reabrir a
+  app tudo começa do zero e o `checkSelfPermission` volta a ler o estado real (errei: disse que o
+  `remember` guardava o valor anterior). O pedido está num `LaunchedEffect` porque o corpo de um
+  composable corre a cada recomposição e pedia a permissão várias vezes; o `launch` não é
+  `suspend` (errei: disse que era).
+- **Plano da gravação da corrida (combinado com o Claude):** 1) receber posições repetidas com
+  `requestLocationUpdates`, para já no `EcraMapa`, e desenhar o percurso com `Polyline`;
+  2) passar isso para um serviço em primeiro plano (grava com o ecrã desligado); 3) botões
+  Iniciar/Parar e distância, tempo e ritmo; 4) guardar na Room e listar.
+  Desinstalei a app do Redmi (a última sessão foi no desktop).
+- **Pausei aqui.** Não houve código novo.
+- **Próximo passo:** pesquisar para o passo 1, parte A: `LocationRequest.Builder` (prioridade e
+  intervalo), `LocationCallback` (`onLocationResult`), `removeLocationUpdates` (porque é
+  obrigatório parar) e `DisposableEffect` (`onDispose`, diferença para o `LaunchedEffect`).
+  Depois, perguntas sobre a pesquisa.

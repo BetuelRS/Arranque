@@ -131,12 +131,16 @@ Orientador: Thiago Gonçalvez.
   `LaunchedEffect(posicaoAtual)` com `cameraPositionState.animate(newLatLngZoom(..., 17f))`).
   Tudo testado no Redmi, incluindo a 1.ª abertura (a câmara vai até ele logo depois de dar a
   permissão). Commit `ee90aa4` (passos 2 e 3); o passo 4 fica no commit do fim de 09/12.
-- A rever com ele: `checkSelfPermission` só **vê**, quem **pergunta** é o `lancador.launch` (errou
-  2 vezes); explicar por palavras dele os comentários do `LaunchedEffect` (o do passo 2 foi
-  copiado do exemplo; os da parte C do passo 4 foram escritos pelo Claude); a ordem das
-  declarações é regra do Kotlin, não do Compose.
-- Próximo passo (a combinar com ele): começar a gravação da corrida, o núcleo em atraso. Ideia:
-  `requestLocationUpdates` num serviço em primeiro plano, e depois guardar na Room e listar.
+- Revisão de 11/12 (2 de 4): já acerta `checkSelfPermission` vs `lancador.launch` e a ordem das
+  declarações (regra do Kotlin). A rever: o `remember` não sobrevive ao fecho da app; o `launch`
+  está num `LaunchedEffect` por causa das recomposições (não é `suspend`; quem é `suspend` é o
+  `animate`). Ainda por fazer: explicar por palavras dele os comentários dos `LaunchedEffect`.
+- Gravação da corrida (plano combinado a 11/12): 1) `requestLocationUpdates` no `EcraMapa` e
+  percurso com `Polyline`; 2) passar para um serviço em primeiro plano; 3) Iniciar/Parar,
+  distância, tempo e ritmo; 4) Room e lista. Próximo passo: ele pesquisa para o passo 1, parte A
+  (`LocationRequest.Builder`, `LocationCallback`/`onLocationResult`, `removeLocationUpdates`,
+  `DisposableEffect`/`onDispose`); depois, perguntas sobre a pesquisa (AskUserQuestion).
+- 11/12 (notebook): app desinstalada do Redmi; a próxima sessão no desktop volta a exigir isso.
 - Desktop: `JAVA_HOME` aponta para uma pasta inexistente; para correr o `gradlew` do lado do
   Claude, usar `JAVA_HOME="C:/Program Files/Android/Android Studio/jbr"`.
 - Cronograma (análise de 02/12): ~3 semanas de atraso no desenvolvimento (Room e GPS por
