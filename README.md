@@ -4,7 +4,7 @@ Aplicação Android para registar corridas por GPS, em desenvolvimento como Prov
 Profissional (PAP) do Curso Profissional de Técnico de Gestão e Programação de Sistemas
 Informáticos, na Escola Secundária de Palmela (2026/2027).
 
-<!-- Captura de ecrã: pôr aqui uma imagem da app (ex.: docs/imagens/mapa.png) -->
+<img src="docs/imagens/mapa.jpg" alt="Mapa com a localização do utilizador" width="260">
 
 ## Objetivo
 
