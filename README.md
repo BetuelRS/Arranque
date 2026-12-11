@@ -48,10 +48,6 @@ O desenho inicial da base de dados está em [`docs/base-de-dados`](docs/base-de-
 
 As chaves não estão no repositório.
 
-## Diário de desenvolvimento
-
-O registo do trabalho, sessão a sessão, está em [`docs/diario.md`](docs/diario.md).
-
 ## Autor
 
 Betuel Rocha de Souza
