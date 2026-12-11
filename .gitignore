@@ -22,8 +22,3 @@ google-services.json
 
 # Prints temporários
 /print/
-
-# Ficheiros só para uso local (não vão para o GitHub)
-/CLAUDE.md
-/docs/pap/
-/docs/diario.md
