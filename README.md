@@ -23,6 +23,12 @@ mais tarde, sugerir planos de treino que se adaptam aos treinos feitos.
 - [ ] Guardar as corridas no telemóvel (Room) e listá-las
 - [ ] Contas, sincronização com a nuvem e funcionalidades sociais
 
+## Tarefas pendentes
+
+- [ ] (Fazer no desktop, não no notebook) Mover o `CLAUDE.md`, o diário e os documentos da
+  PAP para um repositório privado à parte (`Arranque-docs`), numa subpasta `privado/` ignorada
+  por este repositório. O `CLAUDE.md` da raiz fica só com `@privado/CLAUDE.md`.
+
 ## Tecnologias
 
 - Kotlin e Jetpack Compose

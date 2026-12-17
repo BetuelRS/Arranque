@@ -140,6 +140,13 @@ Orientador: Thiago Gonçalvez.
   distância, tempo e ritmo; 4) Room e lista. Próximo passo: ele pesquisa para o passo 1, parte A
   (`LocationRequest.Builder`, `LocationCallback`/`onLocationResult`, `removeLocationUpdates`,
   `DisposableEffect`/`onDispose`); depois, perguntas sobre a pesquisa (AskUserQuestion).
+- Pendente (decidido a 15/12, fazer no **desktop**, não no notebook; está no README): mover
+  `CLAUDE.md`, `docs/diario.md` e `docs/pap/` para um repositório privado `Arranque-docs`,
+  clonado em `privado/` (ignorado pelo repositório público); o `CLAUDE.md` da raiz fica com
+  `@privado/CLAUDE.md`. O histórico antigo continua público (reescrever fica para depois, se ele
+  quiser).
+- 15/12: entrega da versão intermédia do 1.º período ao orientador (produto + relatório/feedback);
+  combinada outra entrega a 4/01/2027 com o trabalho das férias.
 - 11/12 (notebook): app desinstalada do Redmi; a próxima sessão no desktop volta a exigir isso.
 - Desktop: `JAVA_HOME` aponta para uma pasta inexistente; para correr o `gradlew` do lado do
   Claude, usar `JAVA_HOME="C:/Program Files/Android/Android Studio/jbr"`.

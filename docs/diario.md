@@ -475,3 +475,27 @@ como foram resolvidas, as decisões e o próximo passo. Serve de base ao relató
   intervalo), `LocationCallback` (`onLocationResult`), `removeLocationUpdates` (porque é
   obrigatório parar) e `DisposableEffect` (`onDispose`, diferença para o `LaunchedEffect`).
   Depois, perguntas sobre a pesquisa.
+- **Depois de 11/12:** criei o README do projeto (objetivo, estado, tecnologias, como correr)
+  com uma captura de ecrã do mapa. Pelo caminho apaguei por engano do repositório o
+  `CLAUDE.md`, o diário e os documentos da PAP, e voltei a pô-los. Tirei do `CLAUDE.md` e do
+  diário dados que não queria públicos (créditos da faturação e o SHA-1 do notebook).
+
+---
+
+### 2026-12-15 (notebook)
+
+- **Repositório:** confirmei com o Claude que o GitHub está igual à pasta (só ficam de fora as
+  pastas de compilação, o `local.properties` e o `google-services.json`). O repositório é
+  público e não quero que o diário e os documentos da PAP se vejam, mas preciso deles nos dois
+  PCs. **Decisão:** passá-los para um repositório privado à parte (`Arranque-docs`), numa
+  subpasta ignorada pelo repositório público. Fica para fazer no desktop (anotado no README).
+- **Entrega intermédia do 1.º período:** combinado com o orientador que hoje (até amanhã ao fim
+  do dia) entrego um relatório de apresentação do estado atual (não o relatório final) e um
+  vídeo a mostrar e explicar o que já fiz e o que falta. Não é preciso entregar o código nem o
+  APK. Formato do relatório: o dos meus trabalhos habituais. Nova entrega a 4/01/2027, com o
+  trabalho das férias.
+- **Material de apoio:** o Claude juntou num ficheiro (`docs/entregas/2026-12-15-ponto-de-situacao.md`)
+  a cronologia, as decisões, as dificuldades, a comparação com o cronograma, o que falta e ideias
+  para o vídeo. O texto do relatório escrevo-o eu.
+- **Resumo do Claude:** não concordei com grande parte do ponto de situação. Fica para rever no
+  desktop, antes de escrever o relatório e gravar o vídeo.
