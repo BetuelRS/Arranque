@@ -31,11 +31,6 @@ mais tarde, sugerir planos de treino que se adaptam aos treinos feitos.
 - Firebase Authentication e Cloud Firestore
 - Git e GitHub
 
-## Base de dados
-
-O desenho inicial da base de dados está em [`docs/base-de-dados`](docs/base-de-dados)
-(diagrama e esquema SQL).
-
 ## Como correr
 
 1. Abrir o projeto no Android Studio.
