@@ -22,3 +22,6 @@ google-services.json
 
 # Prints temporários
 /print/
+
+# Documentos privados (repositório Arranque-docs, clonado aqui)
+/privado/
