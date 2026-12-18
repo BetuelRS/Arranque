@@ -126,9 +126,8 @@ fun EcraMapa(modifier: Modifier = Modifier) {
     // Pontos da corrida, por ordem; é o que a Polyline desenha.
     // Observa o percurso do serviço: cada ponto novo redesenha o ecrã.
     val percurso by RepositorioCorrida.percurso.collectAsState()
-// A posição atual é o último ponto (null enquanto não houver nenhum).
+    // A posição atual é o último ponto (null enquanto não houver nenhum).
     val posicaoAtual = percurso.lastOrNull()
-
 
     // Estado da câmara: para onde o mapa está a "olhar".
     // O bloco { } corre só da primeira vez e define a posição inicial:
@@ -144,13 +143,11 @@ fun EcraMapa(modifier: Modifier = Modifier) {
     // posições seguintes não puxam a câmara. Para voltar ao ponto azul: botão do mapa.
     // Está num LaunchedEffect porque o animate é uma função suspend: precisa de uma corrotina.
     LaunchedEffect(posicaoAtual != null) {
-        // Cópia local: o posicaoAtual é um estado (propriedade delegada com "by") e pode mudar
-        // entre o if e o animate, por isso o Kotlin não garante que deixou de ser null.
-        // Numa val local o valor não muda, e depois do if o Kotlin já a trata como LatLng.
-        val posicao = posicaoAtual
-        if (posicao != null) {
+        // Smart cast: posicaoAtual é uma val local (não muda), por isso depois do if
+        // o Kotlin já a trata como LatLng e não como LatLng?.
+        if (posicaoAtual != null) {
             // newLatLngZoom: para onde ir e com que zoom (17 = nível da rua).
-            cameraPositionState.animate(CameraUpdateFactory.newLatLngZoom(posicao, 17f))
+            cameraPositionState.animate(CameraUpdateFactory.newLatLngZoom(posicaoAtual, 17f))
         }
     }
 
