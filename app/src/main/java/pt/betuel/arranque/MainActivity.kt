@@ -11,9 +11,12 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -21,8 +24,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.ContextCompat.checkSelfPermission
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -115,17 +120,10 @@ fun EcraMapa(modifier: Modifier = Modifier) {
         }
     }
 
-    LaunchedEffect(temPermissao) {
-        if (temPermissao) {
-            ContextCompat.startForegroundService(
-                context, Intent(context, ServicoCorrida::class.java)
-            )
-        }
-    }
-
     // Pontos da corrida, por ordem; é o que a Polyline desenha.
     // Observa o percurso do serviço: cada ponto novo redesenha o ecrã.
     val percurso by RepositorioCorrida.percurso.collectAsState()
+    val aGravar by RepositorioCorrida.aGravar.collectAsState()
     // A posição atual é o último ponto (null enquanto não houver nenhum).
     val posicaoAtual = percurso.lastOrNull()
 
@@ -167,18 +165,37 @@ fun EcraMapa(modifier: Modifier = Modifier) {
     )
 
     // Chamamos o GoogleMap da biblioteca Maps Compose (não o criamos).
-    GoogleMap(
-        modifier = modifier.fillMaxSize(),          // ocupa o espaço todo que lhe dão
-        cameraPositionState = cameraPositionState,  // usa a câmara que definimos acima
-        properties = mapProperties                  // tipo de mapa e ponto azul
-    ) {
-        // Tudo o que fica dentro destas chavetas é desenhado em cima do mapa.
-        Marker(
-            state = palmelaMarkerState,
-            title = "Palmela",               // aparece ao tocar no marcador
-            snippet = "Marcador em Palmela"  // texto mais pequeno por baixo do título
-        )
-        Polyline(points = percurso) // linha do percurso
+    // Box: empilha o mapa e o botão (o botão fica por cima).
+    Box(modifier = modifier.fillMaxSize()) {
+        GoogleMap(
+            modifier = Modifier.fillMaxSize(),          // agora ocupa a Box toda
+            cameraPositionState = cameraPositionState,
+            properties = mapProperties
+        ) {
+            Marker(
+                state = palmelaMarkerState,
+                title = "Palmela",               // aparece ao tocar no marcador
+                snippet = "Marcador em Palmela"  // texto mais pequeno por baixo do título
+            )
+            Polyline(points = percurso) // linha do percurso
+        }
+
+        Button(
+            onClick = {
+                val intent = Intent(context, ServicoCorrida::class.java)
+                if (aGravar) {
+                    context.stopService(intent)                          // Parar
+                } else {
+                    ContextCompat.startForegroundService(context, intent) // Iniciar
+                }
+            },
+            enabled = temPermissao, // sem localização não se pode gravar
+            modifier = Modifier
+                .align(Alignment.BottomCenter) // em baixo, ao centro
+                .padding(bottom = 32.dp)
+        ) {
+            Text(if (aGravar) "Parar" else "Iniciar")
+        }
     }
 }
 

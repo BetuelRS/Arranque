@@ -65,6 +65,8 @@ class ServicoCorrida : Service() {
             return START_NOT_STICKY
         }
 
+        RepositorioCorrida.iniciar()
+
         // 5) O mesmo pedido que tens no ecrã.
         cliente = LocationServices.getFusedLocationProviderClient(this)
         val pedido = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 2000L).build()
@@ -79,6 +81,7 @@ class ServicoCorrida : Service() {
         if (::cliente.isInitialized) {
             cliente.removeLocationUpdates(callback)
         }
+        RepositorioCorrida.parar()
         super.onDestroy()
     }
 

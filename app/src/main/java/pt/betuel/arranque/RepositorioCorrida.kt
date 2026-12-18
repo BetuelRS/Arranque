@@ -16,4 +16,19 @@ object RepositorioCorrida {
     fun adicionar(ponto: LatLng) {
         _percurso.update { it + ponto } // lista nova, como já fazias no ecrã
     }
+
+    // true enquanto o serviço está a gravar; o ecrã usa-o para mostrar Iniciar ou Parar.
+    private val _aGravar = MutableStateFlow(false)
+    val aGravar: StateFlow<Boolean> = _aGravar.asStateFlow()
+
+    // Chamado pelo serviço ao arrancar: começa uma corrida nova, com o percurso vazio.
+    fun iniciar() {
+        _percurso.value = emptyList()
+        _aGravar.value = true
+    }
+
+    // Chamado pelo serviço ao parar. O percurso fica, para se ver no mapa.
+    fun parar() {
+        _aGravar.value = false
+    }
 }
