@@ -19,6 +19,7 @@ import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import com.google.android.gms.maps.model.LatLng
 
 class ServicoCorrida : Service() {
     // Ficam na classe (e não dentro do onStartCommand) porque o onDestroy também os usa.
@@ -28,7 +29,7 @@ class ServicoCorrida : Service() {
     private val callback = object : LocationCallback() {
         override fun onLocationResult(result: LocationResult) {
             for (location in result.locations) {
-                Log.d("ServicoCorrida", "${location.latitude}, ${location.longitude}")
+                RepositorioCorrida.adicionar(LatLng(location.latitude, location.longitude))
             }
         }
     }

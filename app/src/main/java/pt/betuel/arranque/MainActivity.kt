@@ -6,7 +6,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
-import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -16,8 +15,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,11 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.core.content.ContextCompat.checkSelfPermission
-import com.google.android.gms.location.LocationCallback
-import com.google.android.gms.location.LocationRequest
-import com.google.android.gms.location.LocationResult
-import com.google.android.gms.location.LocationServices
-import com.google.android.gms.location.Priority
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
@@ -129,60 +123,11 @@ fun EcraMapa(modifier: Modifier = Modifier) {
         }
     }
 
-
-
-    // Guarda a posição atual do utilizador.
-    // É do tipo LatLng? porque inicialmente ainda não conhecemos a localização,
-    // por isso começa com null.
-    var posicaoAtual by remember {
-        mutableStateOf<LatLng?>(null)
-    }
-
     // Pontos da corrida, por ordem; é o que a Polyline desenha.
-    var percurso by remember {
-        mutableStateOf<List<LatLng>>(emptyList())
-    }
-
-    // Recebe a posição de 2 em 2 s enquanto o ecrã existir.
-    // DisposableEffect porque é preciso parar o GPS à saída (onDispose).
-    DisposableEffect(temPermissao) {
-        if (temPermissao) {
-            val cliente = LocationServices.getFusedLocationProviderClient(context)
-
-            val pedido = LocationRequest.Builder(
-                Priority.PRIORITY_HIGH_ACCURACY,
-                2000L
-            ).build()
-
-            // Chamado pelo Android a cada atualização; pode trazer vários pontos.
-            val callback = object : LocationCallback() {
-                override fun onLocationResult(result: LocationResult) {
-                    for (location in result.locations) {
-                        val ponto = LatLng(
-                            location.latitude,
-                            location.longitude
-                        )
-                        // Lista nova (e não alterada) para o Compose redesenhar.
-                        percurso = percurso + ponto
-                        posicaoAtual = ponto
-                    }
-                }
-            }
-
-            cliente.requestLocationUpdates(
-                pedido,
-                callback,
-                Looper.getMainLooper()
-            )
-            // Sem isto o GPS continuava ligado depois de sair do ecrã.
-            onDispose {
-                cliente.removeLocationUpdates(callback)
-            }
-        } else {
-            onDispose { } // sem permissão não há nada para parar
-        }
-    }
-
+    // Observa o percurso do serviço: cada ponto novo redesenha o ecrã.
+    val percurso by RepositorioCorrida.percurso.collectAsState()
+// A posição atual é o último ponto (null enquanto não houver nenhum).
+    val posicaoAtual = percurso.lastOrNull()
 
 
     // Estado da câmara: para onde o mapa está a "olhar".
