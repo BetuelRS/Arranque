@@ -2,7 +2,9 @@ package pt.betuel.arranque
 
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.os.Looper
 import androidx.activity.ComponentActivity
@@ -22,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.core.content.ContextCompat.checkSelfPermission
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationRequest
@@ -95,17 +98,38 @@ fun EcraMapa(modifier: Modifier = Modifier) {
     }
 
     LaunchedEffect(Unit) {
-        // Pedir a permissão é um efeito secundário (abre uma janela do sistema).
-        // Fica num LaunchedEffect para não ser repetido a cada recomposição;
-        // com a chave Unit, que nunca muda, corre só uma vez, quando o ecrã aparece.
+        // Lista do que ainda falta pedir. Começa vazia.
+        val emFalta = mutableListOf<String>()
+
+        // Falta a localização? Junta-a à lista.
         if (!temPermissao) {
-            lancador.launch(arrayOf(
-                Manifest.permission.ACCESS_FINE_LOCATION,
-                Manifest.permission.ACCESS_COARSE_LOCATION
-                )
+            emFalta.add(Manifest.permission.ACCESS_FINE_LOCATION)
+            emFalta.add(Manifest.permission.ACCESS_COARSE_LOCATION)
+        }
+
+        // Faltam as notificações (só existem no Android 13+)? Junta-as também.
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            emFalta.add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+
+        // Só abre a janela se faltar alguma coisa.
+        if (emFalta.isNotEmpty()) {
+            lancador.launch(emFalta.toTypedArray())
+        }
+    }
+
+    LaunchedEffect(temPermissao) {
+        if (temPermissao) {
+            ContextCompat.startForegroundService(
+                context, Intent(context, ServicoCorrida::class.java)
             )
         }
     }
+
+
 
     // Guarda a posição atual do utilizador.
     // É do tipo LatLng? porque inicialmente ainda não conhecemos a localização,
@@ -158,6 +182,8 @@ fun EcraMapa(modifier: Modifier = Modifier) {
             onDispose { } // sem permissão não há nada para parar
         }
     }
+
+
 
     // Estado da câmara: para onde o mapa está a "olhar".
     // O bloco { } corre só da primeira vez e define a posição inicial:
