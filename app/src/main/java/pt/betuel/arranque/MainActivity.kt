@@ -4,6 +4,7 @@ package pt.betuel.arranque
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,6 +23,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat.checkSelfPermission
+import com.google.android.gms.location.LocationCallback
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -30,6 +35,7 @@ import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapProperties
 import com.google.maps.android.compose.MapType
 import com.google.maps.android.compose.Marker
+import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberUpdatedMarkerState
 import pt.betuel.arranque.ui.theme.ArranqueTheme
@@ -108,31 +114,48 @@ fun EcraMapa(modifier: Modifier = Modifier) {
         mutableStateOf<LatLng?>(null)
     }
 
-    // Este LaunchedEffect depende de temPermissao.
-    // Sempre que o valor da permissão mudar, o bloco volta a executar.
-    LaunchedEffect(temPermissao) {
-        // Só tentamos obter a localização se o utilizador tiver dado permissão.
+    // Pontos da corrida, por ordem; é o que a Polyline desenha.
+    var percurso by remember {
+        mutableStateOf<List<LatLng>>(emptyList())
+    }
+
+    // Recebe a posição de 2 em 2 s enquanto o ecrã existir.
+    // DisposableEffect porque é preciso parar o GPS à saída (onDispose).
+    DisposableEffect(temPermissao) {
         if (temPermissao) {
-            // Obtém o cliente responsável pelos serviços de localização do dispositivo.
             val cliente = LocationServices.getFusedLocationProviderClient(context)
 
-            // Solicita a localização atual com elevada precisão.
-            // O segundo parâmetro é null porque não precisamos de um token de cancelamento.
-            cliente.getCurrentLocation(
+            val pedido = LocationRequest.Builder(
                 Priority.PRIORITY_HIGH_ACCURACY,
-                null
-            ).addOnSuccessListener { location ->
-                // Verifica se foi possível obter uma localização válida.
-                if (location != null) {
-                    // Converte a localização recebida (Location) para LatLng,
-                    // utilizando a latitude e a longitude.
-                    // Guarda o resultado no estado posicaoAtual.
-                    posicaoAtual = LatLng(
-                        location.latitude,
-                        location.longitude
-                    )
+                2000L
+            ).build()
+
+            // Chamado pelo Android a cada atualização; pode trazer vários pontos.
+            val callback = object : LocationCallback() {
+                override fun onLocationResult(result: LocationResult) {
+                    for (location in result.locations) {
+                        val ponto = LatLng(
+                            location.latitude,
+                            location.longitude
+                        )
+                        // Lista nova (e não alterada) para o Compose redesenhar.
+                        percurso = percurso + ponto
+                        posicaoAtual = ponto
+                    }
                 }
             }
+
+            cliente.requestLocationUpdates(
+                pedido,
+                callback,
+                Looper.getMainLooper()
+            )
+            // Sem isto o GPS continuava ligado depois de sair do ecrã.
+            onDispose {
+                cliente.removeLocationUpdates(callback)
+            }
+        } else {
+            onDispose { } // sem permissão não há nada para parar
         }
     }
 
@@ -145,11 +168,11 @@ fun EcraMapa(modifier: Modifier = Modifier) {
         position = CameraPosition.fromLatLngZoom(palmela, 15f)
     }
 
-    // Centra a câmara na posição do utilizador.
-    // A chave é o posicaoAtual: o bloco corre quando o ecrã aparece (ainda null, não faz nada)
-    // e volta a correr quando a posição chega do Fused Location Provider.
+    // Centra a câmara no utilizador só uma vez, quando chega a 1.ª posição.
+    // A chave é "posicaoAtual != null": só muda de false para true uma vez, por isso as
+    // posições seguintes não puxam a câmara. Para voltar ao ponto azul: botão do mapa.
     // Está num LaunchedEffect porque o animate é uma função suspend: precisa de uma corrotina.
-    LaunchedEffect(posicaoAtual) {
+    LaunchedEffect(posicaoAtual != null) {
         // Cópia local: o posicaoAtual é um estado (propriedade delegada com "by") e pode mudar
         // entre o if e o animate, por isso o Kotlin não garante que deixou de ser null.
         // Numa val local o valor não muda, e depois do if o Kotlin já a trata como LatLng.
@@ -187,6 +210,7 @@ fun EcraMapa(modifier: Modifier = Modifier) {
             title = "Palmela",               // aparece ao tocar no marcador
             snippet = "Marcador em Palmela"  // texto mais pequeno por baixo do título
         )
+        Polyline(points = percurso) // linha do percurso
     }
 }
 
