@@ -2,6 +2,7 @@ package pt.betuel.arranque
 
 
 import android.Manifest
+import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -37,6 +38,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.ContextCompat.checkSelfPermission
+import com.google.android.gms.common.api.ResolvableApiException
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -51,6 +53,9 @@ import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberUpdatedMarkerState
 import kotlinx.coroutines.delay
 import pt.betuel.arranque.ui.theme.ArranqueTheme
+import androidx.activity.result.IntentSenderRequest
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationSettingsRequest
 
 
 // Coordenadas de Palmela: latitude (norte/sul) e longitude (este/oeste).
@@ -80,6 +85,7 @@ fun EcraMapa(modifier: Modifier = Modifier) {
 
     // Contexto da app: o checkSelfPermission precisa dele para saber de que app se trata.
     val context = LocalContext.current
+    val intent = Intent(context, ServicoCorrida::class.java)
 
     // Estado da permissão: true se a localização já foi dada.
     // "by" deixa usar o temPermissao como um boolean normal (sem .value).
@@ -203,6 +209,20 @@ fun EcraMapa(modifier: Modifier = Modifier) {
         }
     }
 
+    fun iniciarServico(){
+        ContextCompat.startForegroundService(context, intent)
+    }
+
+    // Lançador da janela "Ativar localização" (aparece por cima da app, sem ir às definições).
+    // Callback: se o utilizador carregou em "Ativar", arranca a corrida.
+    val lancadorLocalizacao = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) {resultado ->
+        if (resultado.resultCode == Activity.RESULT_OK){
+            iniciarServico()
+        }
+    }
+
     // Estado do marcador: onde ele está no mapa.
     val palmelaMarkerState = rememberUpdatedMarkerState(position = palmela)
 
@@ -257,11 +277,29 @@ fun EcraMapa(modifier: Modifier = Modifier) {
 
         Button(
             onClick = {
-                val intent = Intent(context, ServicoCorrida::class.java)
                 if (aGravar) {
-                    context.stopService(intent)                          // Parar
+                    context.stopService(intent) // Parar
                 } else {
-                    ContextCompat.startForegroundService(context, intent) // Iniciar
+                    // Iniciar: primeiro verifica se a localização do telemóvel está ligada.
+                    val pedido = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 2000L).build()
+                    val definicoes = LocationSettingsRequest.Builder()
+                        .addLocationRequest(pedido)
+                        .build()
+
+                    LocationServices.getSettingsClient(context)
+                        .checkLocationSettings(definicoes)
+                        .addOnSuccessListener {
+                            // Já está ligada: arranca logo.
+                            iniciarServico()
+                        }
+                        .addOnFailureListener { erro ->
+                            // Desligada: se der para resolver, mostra a janela "Ativar localização".
+                            if (erro is ResolvableApiException) {
+                                lancadorLocalizacao.launch(
+                                    IntentSenderRequest.Builder(erro.resolution).build()
+                                )
+                            }
+                        }
                 }
             },
             enabled = temPermissao, // sem localização não se pode gravar
