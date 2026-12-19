@@ -32,10 +32,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.ContextCompat.checkSelfPermission
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
@@ -127,12 +130,38 @@ fun EcraMapa(modifier: Modifier = Modifier) {
         }
     }
 
+    // Posição ao abrir a app, só para pôr a câmara no utilizador antes de haver corrida.
+    var posicaoInicial by remember {
+        mutableStateOf<LatLng?>(null)
+    }
+
+    // Pede a posição uma vez quando há permissão (ao abrir, ou logo depois de ser dada).
+    LaunchedEffect(temPermissao) {
+        if (temPermissao) {
+            val cliente = LocationServices.getFusedLocationProviderClient(context)
+            cliente.getCurrentLocation(
+                Priority.PRIORITY_HIGH_ACCURACY,
+                null
+            ).addOnSuccessListener { location ->
+                // Callback: corre mais tarde, quando a posição chegar (pode vir null).
+                if (location != null) {
+                    posicaoInicial = LatLng(
+                        location.latitude,
+                        location.longitude
+                    )
+                }
+            }
+        }
+    }
+
     // Pontos da corrida, por ordem; é o que a Polyline desenha.
     // Observa o percurso do serviço: cada ponto novo redesenha o ecrã.
     val percurso by RepositorioCorrida.percurso.collectAsState()
+    // Se o serviço está a gravar (muda o texto do botão e liga o cronómetro).
     val aGravar by RepositorioCorrida.aGravar.collectAsState()
-    // A posição atual é o último ponto (null enquanto não houver nenhum).
-    val posicaoAtual = percurso.lastOrNull()
+    // Posição atual: o último ponto gravado; sem pontos (antes de Iniciar), a posição inicial.
+    // "?:" (Elvis): se o da esquerda for null, usa o da direita.
+    val posicaoAtual = percurso.lastOrNull() ?: posicaoInicial
 
     // Distância em metros, calculada pelo repositório.
     val distancia by RepositorioCorrida.distancia.collectAsState()
@@ -146,6 +175,7 @@ fun EcraMapa(modifier: Modifier = Modifier) {
             delay(1000) // suspende 1 s sem bloquear o ecrã
         }
     }
+
 
     // Tempo da corrida. Antes da 1.ª corrida o inicio é 0, por isso mostra 0.
     // Depois de Parar, o agora deixa de mudar e o tempo fica parado no valor final.
@@ -201,10 +231,15 @@ fun EcraMapa(modifier: Modifier = Modifier) {
                 title = "Palmela",               // aparece ao tocar no marcador
                 snippet = "Marcador em Palmela"  // texto mais pequeno por baixo do título
             )
-            Polyline(points = percurso) // linha do percurso
+            // Linha do percurso: laranja e grossa, para se ver bem no mapa escuro.
+            Polyline(
+                points = percurso,
+                color = Color(0xFFFF6D00),
+                width = 12f
+            )
         }
 
-// Painel com os dados da corrida, no topo e por cima do mapa.
+        // Painel com os dados da corrida, no topo e por cima do mapa.
         Card(
             modifier = Modifier
                 .align(Alignment.TopCenter)
@@ -237,6 +272,9 @@ fun EcraMapa(modifier: Modifier = Modifier) {
             Text(if (aGravar) "Parar" else "Iniciar")
         }
     }
+
+
+
 }
 
 @Composable
