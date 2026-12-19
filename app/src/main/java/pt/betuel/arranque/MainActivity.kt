@@ -6,15 +6,21 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +46,7 @@ import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberUpdatedMarkerState
+import kotlinx.coroutines.delay
 import pt.betuel.arranque.ui.theme.ArranqueTheme
 
 
@@ -127,6 +134,23 @@ fun EcraMapa(modifier: Modifier = Modifier) {
     // A posição atual é o último ponto (null enquanto não houver nenhum).
     val posicaoAtual = percurso.lastOrNull()
 
+    // Distância em metros, calculada pelo repositório.
+    val distancia by RepositorioCorrida.distancia.collectAsState()
+
+    // "Agora" do cronómetro: atualizado de 1 em 1 s enquanto se grava.
+    var agora by remember { mutableStateOf(SystemClock.elapsedRealtime()) }
+    LaunchedEffect(aGravar) {
+        // Quando o aGravar muda, este ciclo é cancelado e o efeito recomeça.
+        while (aGravar) {
+            agora = SystemClock.elapsedRealtime()
+            delay(1000) // suspende 1 s sem bloquear o ecrã
+        }
+    }
+
+    // Tempo da corrida. Antes da 1.ª corrida o inicio é 0, por isso mostra 0.
+    // Depois de Parar, o agora deixa de mudar e o tempo fica parado no valor final.
+    val tempo = if (RepositorioCorrida.inicio == 0L) 0L else agora - RepositorioCorrida.inicio
+
     // Estado da câmara: para onde o mapa está a "olhar".
     // O bloco { } corre só da primeira vez e define a posição inicial:
     // centrada em Palmela, com zoom 15 (nível de ruas de uma cidade).
@@ -180,6 +204,22 @@ fun EcraMapa(modifier: Modifier = Modifier) {
             Polyline(points = percurso) // linha do percurso
         }
 
+// Painel com os dados da corrida, no topo e por cima do mapa.
+        Card(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 16.dp)
+        ) {
+            Row(
+                modifier = Modifier.padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(24.dp) // espaço entre colunas
+            ) {
+                Dado(rotulo = "Tempo", valor = formatarTempo(tempo))
+                Dado(rotulo = "Distância", valor = "%.2f km".format(distancia / 1000))
+                Dado(rotulo = "Ritmo", valor = formatarRitmo(tempo, distancia))
+            }
+        }
+
         Button(
             onClick = {
                 val intent = Intent(context, ServicoCorrida::class.java)
@@ -196,6 +236,14 @@ fun EcraMapa(modifier: Modifier = Modifier) {
         ) {
             Text(if (aGravar) "Parar" else "Iniciar")
         }
+    }
+}
+
+@Composable
+fun Dado(rotulo: String, valor: String) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(text = valor, style = MaterialTheme.typography.titleLarge)
+        Text(text = rotulo, style = MaterialTheme.typography.labelMedium)
     }
 }
 

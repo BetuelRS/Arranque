@@ -29,7 +29,7 @@ class ServicoCorrida : Service() {
     private val callback = object : LocationCallback() {
         override fun onLocationResult(result: LocationResult) {
             for (location in result.locations) {
-                RepositorioCorrida.adicionar(LatLng(location.latitude, location.longitude))
+                RepositorioCorrida.adicionar(location)
             }
         }
     }
