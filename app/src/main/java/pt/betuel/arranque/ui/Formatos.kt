@@ -1,4 +1,4 @@
-package pt.betuel.arranque
+package pt.betuel.arranque.ui
 
 // Funções soltas (fora de classes): usam-se em qualquer sítio da app só pelo nome.
 
