@@ -13,10 +13,15 @@ import android.os.SystemClock
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -44,14 +49,15 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapProperties
 import com.google.maps.android.compose.MapType
-import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.rememberCameraPositionState
-import com.google.maps.android.compose.rememberUpdatedMarkerState
 import kotlinx.coroutines.delay
+import pt.betuel.arranque.corrida.EstadoGps
 import pt.betuel.arranque.corrida.RepositorioCorrida
 import pt.betuel.arranque.corrida.ServicoCorrida
 import pt.betuel.arranque.corrida.criarPedidoGps
+import pt.betuel.arranque.ui.formatarRitmo
+import pt.betuel.arranque.ui.formatarTempo
 
 // Coordenadas de Palmela: latitude (norte/sul) e longitude (este/oeste).
 // Fica fora das funções porque é só um valor fixo, não precisa de Compose.
@@ -82,8 +88,11 @@ fun EcraMapa(modifier: Modifier = Modifier) {
         )
     }
 
-    //Estado da localização
-
+    // Estado da localização do telemóvel: true se está ligada (é diferente da permissão:
+    // a app pode ter permissão e o utilizador ter a localização desligada).
+    // O LocationManager é o serviço do Android que sabe se a localização está ligada.
+    // Usa-se o LocationManagerCompat porque o isLocationEnabled do LocationManager só
+    // existe a partir da API 28, e a app suporta desde a 26.
     var localizacaoLigada by remember {
         mutableStateOf(
             LocationManagerCompat.isLocationEnabled(
@@ -94,15 +103,21 @@ fun EcraMapa(modifier: Modifier = Modifier) {
         )
     }
 
-    //receiver dentro do DE(Unit)
-
+    // Mantém o localizacaoLigada atualizado enquanto o ecrã existe.
+    // DisposableEffect(Unit): o bloco corre uma vez, quando o ecrã aparece, e o onDispose
+    // corre quando o ecrã desaparece. Serve para "registar ao entrar, limpar ao sair".
     DisposableEffect(Unit) {
-        //a. Criar o Receiver
+        // a. O receiver: o Android chama o onReceive quando acontece o que ele escuta.
+        // "object : BroadcastReceiver()" cria um objeto de uma classe sem nome que herda
+        // do BroadcastReceiver; o override diz o que fazer quando chega o aviso.
         val locationReceiver = object : BroadcastReceiver(){
             override fun onReceive(
                 context: Context?,
                 intent: Intent?
             ){
+                // O aviso só diz "a localização mudou", não diz para quê:
+                // por isso volta-se a perguntar ao LocationManager se está ligada.
+                // Mudar o estado faz o ecrã recompor-se (ponto azul e câmara).
                 if (intent?.action == LocationManager.MODE_CHANGED_ACTION){
                     val locationManager = context?.getSystemService(
                         Context.LOCATION_SERVICE
@@ -115,7 +130,10 @@ fun EcraMapa(modifier: Modifier = Modifier) {
             }
         }
 
-        //b. Regista o Receiver
+        // b. Registar o receiver. O IntentFilter diz o que ele escuta: MODE_CHANGED_ACTION,
+        // que o Android envia quando a localização do telemóvel é ligada ou desligada.
+        // RECEIVER_NOT_EXPORTED: só o sistema e a própria app lhe podem enviar avisos,
+        // outras apps não (é a mesma ideia do exported="false" do serviço).
         val filter = IntentFilter(
             LocationManager.MODE_CHANGED_ACTION
         )
@@ -125,7 +143,9 @@ fun EcraMapa(modifier: Modifier = Modifier) {
             filter,
             ContextCompat.RECEIVER_NOT_EXPORTED
         )
-        // c. Remover o receiver ao sair do ecrã
+        // c. Tirar o receiver ao sair do ecrã. Sem isto, cada vez que o ecrã fosse criado
+        // de novo (por exemplo, ao rodar) ficava mais um receiver vivo: fuga de memória.
+        // O DisposableEffect é obrigado a terminar com um onDispose.
         onDispose {
             context.unregisterReceiver(locationReceiver)
         }
@@ -160,7 +180,12 @@ fun EcraMapa(modifier: Modifier = Modifier) {
         mutableStateOf<LatLng?>(null)
     }
 
-    // Pede a posição uma vez quando há permissão (ao abrir, ou logo depois de ser dada).
+    // Pede a posição uma vez quando há permissão e a localização está ligada: ao abrir,
+    // logo depois de a permissão ser dada, ou logo depois de a localização ser ligada.
+    // A chave é a expressão inteira: o efeito recomeça quando o valor dela muda
+    // (de false para true), não sempre que o ecrã se redesenha.
+    // O if repete a condição porque o efeito também corre quando a chave passa a false,
+    // e aí não vale a pena pedir (com a localização desligada a posição vem null).
     LaunchedEffect(temPermissao && localizacaoLigada) {
         if (temPermissao && localizacaoLigada) {
             val cliente = LocationServices.getFusedLocationProviderClient(context)
@@ -204,7 +229,10 @@ fun EcraMapa(modifier: Modifier = Modifier) {
     // Tempo da corrida. Antes da 1.ª corrida o inicio é 0, por isso mostra 0.
     // Depois de Parar, o agora deixa de mudar e o tempo fica parado no valor final.
     val tempo = if (RepositorioCorrida.inicio == 0L) 0L else agora - RepositorioCorrida.inicio
-
+// Estado do sinal GPS, só durante a corrida (fora dela não há nada a avisar).
+    // Usa o "agora" do cronómetro: como ele muda de 1 em 1 s, o estado também é
+    // atualizado de 1 em 1 s (é assim que os 10 s sem pontos acabam por ser detetados).
+    val estadoGps = if (aGravar) RepositorioCorrida.estadoGps(agora) else null
     // ---------- Câmara ----------
 
     // Estado da câmara: para onde o mapa está a "olhar".
@@ -247,9 +275,6 @@ fun EcraMapa(modifier: Modifier = Modifier) {
 
     // ---------- Mapa ----------
 
-    // Estado do marcador: onde ele está no mapa.
-    val palmelaMarkerState = rememberUpdatedMarkerState(position = palmela)
-
     // MapProperties é uma classe da biblioteca do Google Maps Compose.
     // Permite configurar propriedades visuais e funcionamento do mapa.
     // O GoogleMap recebe o objeto MapProperties através do parâmetro chamado properties.
@@ -257,6 +282,9 @@ fun EcraMapa(modifier: Modifier = Modifier) {
     // Recebe o temPermissao e não true: sem permissão, o mapa lança uma SecurityException
     // e a app vai abaixo. Como o temPermissao é um estado, quando o utilizador dá a
     // permissão o ecrã é recomposto e o ponto azul aparece logo.
+    // Também depende do localizacaoLigada: a camada do ponto azul só pede a localização
+    // ao sistema quando é ligada. Se arrancou com a localização desligada, ficava "a dormir";
+    // assim, quando a localização é ligada, passa de false para true e volta a pedir.
     val mapProperties = MapProperties(
         mapType = MapType.NORMAL,
         isMyLocationEnabled = (temPermissao && localizacaoLigada)
@@ -272,11 +300,6 @@ fun EcraMapa(modifier: Modifier = Modifier) {
             cameraPositionState = cameraPositionState,
             properties = mapProperties
         ) {
-            Marker(
-                state = palmelaMarkerState,
-                title = "Palmela",               // aparece ao tocar no marcador
-                snippet = "Marcador em Palmela"  // texto mais pequeno por baixo do título
-            )
             // Linha do percurso: grossa, para se ver bem.
             Polyline(
                 points = percurso,
@@ -289,6 +312,7 @@ fun EcraMapa(modifier: Modifier = Modifier) {
         PainelCorrida(
             tempo = tempo,
             distancia = distancia,
+            estadoGps = estadoGps,
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .padding(top = 16.dp)

@@ -12,7 +12,8 @@ object RepositorioCorrida {
 
     // Pontos com precisão pior do que isto (em metros) são ignorados.
     private const val PRECISAO_MAXIMA = 20f
-
+    // Sem pontos bons durante mais do que isto (em milissegundos), o sinal conta como perdido.
+    private const val TEMPO_SEM_SINAL = 10_000L
     // Privado e mutável: só este objeto o altera.
     private val _percurso = MutableStateFlow<List<LatLng>>(emptyList())
     // Público e só de leitura: o ecrã observa este.
@@ -26,8 +27,18 @@ object RepositorioCorrida {
     private val _aGravar = MutableStateFlow(false)
     val aGravar: StateFlow<Boolean> = _aGravar.asStateFlow()
 
+    // Se o Android diz que há localização disponível. Quem o atualiza é o serviço.
+    private val _sinalDisponivel = MutableStateFlow(true)
+    val sinalDisponivel: StateFlow<Boolean> = _sinalDisponivel.asStateFlow()
+
+
+
+
     // Momento em que a corrida começou (relógio desde o arranque do telemóvel). 0 = nenhuma.
     var inicio = 0L
+        private set
+    // Momento do último ponto aceite (mesmo relógio do inicio). 0 = ainda nenhum.
+    var ultimoPontoBom = 0L
         private set
 
     // Último ponto aceite, para calcular a distância até ao seguinte.
@@ -37,21 +48,41 @@ object RepositorioCorrida {
     fun iniciar() {
         _distancia.value = 0f
         ultima = null
-        inicio = SystemClock.elapsedRealtime()
+        inicio = 0
         _percurso.value = emptyList()
         _aGravar.value = true
+        ultimoPontoBom = 0
+        _sinalDisponivel.value = true
+    }
+
+    // Chamado pelo serviço quando o Android avisa que o sinal ficou (ou deixou de estar) disponível.
+    fun atualizarSinal(disponivel: Boolean) {
+        _sinalDisponivel.value = disponivel
     }
 
     // Chamado pelo serviço a cada posição nova do GPS.
     fun adicionar(location: Location) {
         if (location.accuracy > PRECISAO_MAXIMA) return
 
+        if (inicio == 0L) {
+            inicio = SystemClock.elapsedRealtime()
+        }
+        ultimoPontoBom = SystemClock.elapsedRealtime()
         ultima?.let {
             _distancia.value += it.distanceTo(location)
         }
         ultima = location
 
         _percurso.value += LatLng(location.latitude, location.longitude)
+    }
+
+    // Estado do sinal num dado momento. Recebe o "agora" (o mesmo relógio do inicio)
+    // em vez de o ler sozinha: assim quem chama decide de quanto em quanto tempo pergunta.
+    fun estadoGps(agora: Long): EstadoGps = when {
+        inicio == 0L -> EstadoGps.A_PROCURAR
+        !_sinalDisponivel.value -> EstadoGps.PERDIDO
+        agora - ultimoPontoBom > TEMPO_SEM_SINAL -> EstadoGps.PERDIDO
+        else -> EstadoGps.BOM
     }
 
     // Chamado pelo serviço ao parar. O percurso fica, para se ver no mapa.
