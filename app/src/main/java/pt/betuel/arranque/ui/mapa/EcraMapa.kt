@@ -2,9 +2,12 @@ package pt.betuel.arranque.ui.mapa
 
 import android.Manifest
 import android.app.Activity
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.location.LocationManager
 import android.os.Build
 import android.os.SystemClock
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -16,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -29,6 +33,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.ContextCompat.checkSelfPermission
+import androidx.core.location.LocationManagerCompat
 import com.google.android.gms.common.api.ResolvableApiException
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.LocationSettingsRequest
@@ -77,6 +82,55 @@ fun EcraMapa(modifier: Modifier = Modifier) {
         )
     }
 
+    //Estado da localização
+
+    var localizacaoLigada by remember {
+        mutableStateOf(
+            LocationManagerCompat.isLocationEnabled(
+                context.getSystemService(
+                    Context.LOCATION_SERVICE
+                ) as LocationManager
+            )
+        )
+    }
+
+    //receiver dentro do DE(Unit)
+
+    DisposableEffect(Unit) {
+        //a. Criar o Receiver
+        val locationReceiver = object : BroadcastReceiver(){
+            override fun onReceive(
+                context: Context?,
+                intent: Intent?
+            ){
+                if (intent?.action == LocationManager.MODE_CHANGED_ACTION){
+                    val locationManager = context?.getSystemService(
+                        Context.LOCATION_SERVICE
+                    ) as LocationManager
+
+                    localizacaoLigada = LocationManagerCompat.isLocationEnabled(
+                        locationManager
+                    )
+                }
+            }
+        }
+
+        //b. Regista o Receiver
+        val filter = IntentFilter(
+            LocationManager.MODE_CHANGED_ACTION
+        )
+        ContextCompat.registerReceiver(
+            context,
+            locationReceiver,
+            filter,
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
+        // c. Remover o receiver ao sair do ecrã
+        onDispose {
+            context.unregisterReceiver(locationReceiver)
+        }
+    }
+
     // Lançador do pedido de permissões.
     // O contrato diz ao Android: "quero pedir várias permissões de uma vez".
     // O bloco { resultado -> ... } é o callback: o Android corre-o mais tarde,
@@ -107,8 +161,8 @@ fun EcraMapa(modifier: Modifier = Modifier) {
     }
 
     // Pede a posição uma vez quando há permissão (ao abrir, ou logo depois de ser dada).
-    LaunchedEffect(temPermissao) {
-        if (temPermissao) {
+    LaunchedEffect(temPermissao && localizacaoLigada) {
+        if (temPermissao && localizacaoLigada) {
             val cliente = LocationServices.getFusedLocationProviderClient(context)
             cliente.getCurrentLocation(
                 Priority.PRIORITY_HIGH_ACCURACY,
@@ -205,7 +259,7 @@ fun EcraMapa(modifier: Modifier = Modifier) {
     // permissão o ecrã é recomposto e o ponto azul aparece logo.
     val mapProperties = MapProperties(
         mapType = MapType.NORMAL,
-        isMyLocationEnabled = temPermissao
+        isMyLocationEnabled = (temPermissao && localizacaoLigada)
     )
 
     // ---------- O que se vê ----------
