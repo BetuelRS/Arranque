@@ -5,6 +5,8 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     // Aplica o plugin da Firebase nesta app. Sem versão: já foi declarada na raiz.
     alias(libs.plugins.google.services)
+    // Aplica o KSP nesta app: gera o código da Room.
+    alias(libs.plugins.ksp)
 }
 
 val localProperties = Properties().apply {
@@ -74,4 +76,8 @@ dependencies {
 
     // Google Play services
     implementation(libs.play.services.location) // localização (Fused Location Provider)
+
+    // Room (base de dados local)
+    implementation(libs.androidx.room3.runtime)
+    ksp(libs.androidx.room3.compiler) // só corre na compilação, não vai dentro da app
 }

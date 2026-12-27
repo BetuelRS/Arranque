@@ -4,4 +4,6 @@ plugins {
     alias(libs.plugins.kotlin.compose) apply false
     // Declara o plugin da Firebase (com a versão do catálogo), mas não o aplica aqui.
     alias(libs.plugins.google.services) apply false
+    // Declara o KSP (com a versão do catálogo), mas não o aplica aqui.
+    alias(libs.plugins.ksp) apply false
 }

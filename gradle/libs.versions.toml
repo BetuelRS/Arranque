@@ -12,6 +12,8 @@ google-services = "4.6.0"
 firebase-bom = "35.2.0"
 mapsCompose = "9.0.1"
 playServicesLocation = "21.4.0"
+ksp = "2.3.16"
+room3 = "3.0.3"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -36,10 +38,14 @@ firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore
 maps-compose = { module = "com.google.maps.android:maps-compose", version.ref = "mapsCompose" }
 # Fused Location Provider: obter a posição (GPS, Wi-Fi, rede móvel e sensores).
 play-services-location = { module = "com.google.android.gms:play-services-location", version.ref = "playServicesLocation" }
+# Room: base de dados local (SQLite). O runtime vai na app; o compiler só trabalha na compilação.
+androidx-room3-runtime = { module = "androidx.room3:room3-runtime", version.ref = "room3" }
+androidx-room3-compiler = { module = "androidx.room3:room3-compiler", version.ref = "room3" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 # Plugin que lê o app/google-services.json e liga a app ao projeto Firebase.
 google-services = { id = "com.google.gms.google-services", version.ref = "google-services" }
-
+# KSP: lê as anotações da Room durante a compilação e gera o código da base de dados.
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
