@@ -7,10 +7,10 @@ import androidx.room3.PrimaryKey
 // e cada propriedade é uma coluna.
 @Entity(tableName = "corridas")
 data class Corrida(
-    // Número único de cada corrida. Com 0, é a Room que escolhe o próximo número livre.
-    @PrimaryKey(autoGenerate = true)
-    val id: Long = 0,
+
     // Data e hora do início, em milissegundos desde 1970 (System.currentTimeMillis()).
+    // É também a chave: não há duas corridas a começar no mesmo milissegundo.
+    @PrimaryKey
     val inicio: Long,
     // Duração em milissegundos.
     val duracao: Long = 0,

@@ -4,6 +4,9 @@ package pt.betuel.arranque
 import android.app.Application
 import androidx.room3.Room
 import androidx.sqlite.driver.AndroidSQLiteDriver
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import pt.betuel.arranque.dados.BaseDados
 
 // A app inteira: o Android cria-a antes de qualquer ecrã ou serviço, e só há uma.
@@ -16,4 +19,6 @@ class ArranqueApp : Application() {
             .setDriver(AndroidSQLiteDriver())                // usa o SQLite que vem com o Android
             .build()
     }
+
+    val escopo = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 }

@@ -21,6 +21,8 @@ import com.google.android.gms.location.LocationAvailability
 import com.google.android.gms.location.LocationCallback
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
+import kotlinx.coroutines.launch
+import pt.betuel.arranque.ArranqueApp
 import pt.betuel.arranque.MainActivity
 import pt.betuel.arranque.R
 import pt.betuel.arranque.ui.formatarTempo
@@ -35,6 +37,8 @@ class ServicoCorrida : Service() {
         const val ACAO_PARAR = "pt.betuel.arranque.PARAR_CORRIDA"
         // De quanto em quanto tempo a notificação é atualizada, em milissegundos.
         const val INTERVALO_NOTIFICACAO = 5000L
+
+        const val INTERVALO_GRAVACAO = 10000L
     }
 
     // Handler: marca tarefas para correr mais tarde na thread principal.
@@ -48,6 +52,12 @@ class ServicoCorrida : Service() {
         }
     }
 
+    private val gravador = object : Runnable {
+        override fun run() {
+            gravar(terminada = false)
+            handler.postDelayed(this, INTERVALO_GRAVACAO)
+        }
+    }
     // Ficam na classe (e não dentro do onStartCommand) porque o onDestroy também os usa.
     private lateinit var cliente: FusedLocationProviderClient
 
@@ -99,6 +109,8 @@ class ServicoCorrida : Service() {
         // O removeCallbacks antes evita ficarem dois a correr se o serviço for iniciado outra vez.
         handler.removeCallbacks(atualizadorNotificacao)
         handler.post(atualizadorNotificacao)
+        handler.removeCallbacks(gravador)
+        handler.postDelayed(gravador,INTERVALO_GRAVACAO)
 
         // Se o Android matar o serviço, não o recria sozinho.
         return START_NOT_STICKY
@@ -107,12 +119,27 @@ class ServicoCorrida : Service() {
     override fun onDestroy() {
         // Para de atualizar a notificação.
         handler.removeCallbacks(atualizadorNotificacao)
+        // Cancela as gravações de 10 em 10 s.
+        handler.removeCallbacks(gravador)
+        // Última gravação, antes do parar(): depois dele já não há corrida para guardar.
+        gravar(terminada = true)
         // Como no onDispose: parar o GPS. O "if" evita erro se o cliente nunca foi criado.
         if (::cliente.isInitialized) {
             cliente.removeLocationUpdates(callback)
         }
+
+
         RepositorioCorrida.parar()
         super.onDestroy()
+    }
+
+    //Gravar corrida
+    private fun gravar(terminada: Boolean){
+        val corrida = RepositorioCorrida.paraGuardar(terminada) ?: return
+        val app = application as ArranqueApp
+        app.escopo.launch {
+            app.baseDados.corridaDao().guardar(corrida)
+        }
     }
 
     // Notificação fixa que o Android obriga a mostrar enquanto o serviço corre.
@@ -170,5 +197,7 @@ class ServicoCorrida : Service() {
         getSystemService(NotificationManager::class.java)
             .notify(ID_NOTIFICACAO, criarNotificacao(texto))
     }
+
+
 
 }

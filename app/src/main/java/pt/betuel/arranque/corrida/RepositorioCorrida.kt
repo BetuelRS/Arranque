@@ -3,9 +3,11 @@ package pt.betuel.arranque.corrida
 import android.location.Location
 import android.os.SystemClock
 import com.google.android.gms.maps.model.LatLng
+import com.google.maps.android.PolyUtil
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import pt.betuel.arranque.dados.Corrida
 
 // "object": só existe um, partilhado pela app toda (o serviço escreve, o ecrã lê).
 object RepositorioCorrida {
@@ -37,7 +39,13 @@ object RepositorioCorrida {
     // Momento em que a corrida começou (relógio desde o arranque do telemóvel). 0 = nenhuma.
     var inicio = 0L
         private set
+
+    // Data e hora em que a corrida começou (currentTimeMillis). 0 = nenhuma.
+    // É outro relógio: o inicio serve para medir o tempo, a data para saber o dia e a hora.
+    var data = 0L
+        private set
     // Momento do último ponto aceite (mesmo relógio do inicio). 0 = ainda nenhum.
+
     var ultimoPontoBom = 0L
         private set
 
@@ -49,6 +57,7 @@ object RepositorioCorrida {
         _distancia.value = 0f
         ultima = null
         inicio = 0
+        data = 0
         _percurso.value = emptyList()
         _aGravar.value = true
         ultimoPontoBom = 0
@@ -66,6 +75,7 @@ object RepositorioCorrida {
 
         if (inicio == 0L) {
             inicio = SystemClock.elapsedRealtime()
+            data = System.currentTimeMillis()
         }
         ultimoPontoBom = SystemClock.elapsedRealtime()
         ultima?.let {
@@ -84,7 +94,20 @@ object RepositorioCorrida {
         agora - ultimoPontoBom > TEMPO_SEM_SINAL -> EstadoGps.PERDIDO
         else -> EstadoGps.BOM
     }
+    // A corrida tal como está neste momento, pronta para a base de dados.
+    // Devolve null se não houver nada para guardar.
+    fun paraGuardar(terminada: Boolean): Corrida? {
+        // Sem corrida a decorrer, ou ainda sem nenhum ponto bom.
+        if (!_aGravar.value || inicio == 0L) return null
 
+        return Corrida(
+            inicio = data,
+            duracao = SystemClock.elapsedRealtime() - inicio,
+            distancia = _distancia.value,
+            percurso = PolyUtil.encode(_percurso.value),
+            terminada = terminada
+        )
+    }
     // Chamado pelo serviço ao parar. O percurso fica, para se ver no mapa.
     fun parar() {
         _aGravar.value = false
